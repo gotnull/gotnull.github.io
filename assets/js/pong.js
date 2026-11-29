@@ -25,6 +25,7 @@
   var POWER_UP_PROBABILITY = 0.001;
   var SLOW_MOTION_FACTOR = 0.5;
   var SLOW_MOTION_FRAMES = 30;
+  var GRAVITY = 0.15;
 
   var LEFT_COLOUR = '#4fd1ff';
   var RIGHT_COLOUR = '#ff5fa2';
@@ -40,7 +41,8 @@
   var MODES = {
     'player-vs-ai': 'Player vs AI',
     'ai-vs-ai': 'AI vs AI',
-    'player-vs-player': 'Multiplayer'
+    'player-vs-player': 'Multiplayer',
+    'gravity-mode': 'Gravity Mode'
   };
 
   var ELEMENT_IDS = [
@@ -304,6 +306,10 @@
     var b = state.ball;
     b.x += b.vx * rate;
     b.y += b.vy * rate;
+
+    if (state.mode === 'gravity-mode') {
+      b.vy += GRAVITY;
+    }
 
     if (state.powerUp) {
       var pu = state.powerUp;
