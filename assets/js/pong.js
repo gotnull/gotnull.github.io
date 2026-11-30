@@ -42,7 +42,8 @@
     'player-vs-ai': 'Player vs AI',
     'ai-vs-ai': 'AI vs AI',
     'player-vs-player': 'Multiplayer',
-    'gravity-mode': 'Gravity Mode'
+    'gravity-mode': 'Gravity Mode',
+    'mirror-mode': 'Mirror Mode'
   };
 
   var ELEMENT_IDS = [
@@ -221,6 +222,15 @@
     movePaddle(paddle, clamp(diff * 0.2, -AI_MAX_SPEED, AI_MAX_SPEED));
   }
 
+  function steerMirror(paddle, oppositePaddle) {
+    var dy = 0;
+    if (keys['w'] || keys['W'] || keys['ArrowUp']) dy -= PADDLE_SPEED;
+    if (keys['s'] || keys['S'] || keys['ArrowDown']) dy += PADDLE_SPEED;
+    dy = clamp(dy, -PADDLE_SPEED, PADDLE_SPEED);
+    movePaddle(paddle, dy);
+    movePaddle(oppositePaddle, -dy);
+  }
+
   function spawnParticles(x, y, colour) {
     for (var i = 0; i < 22; i++) {
       particles.push({
@@ -291,12 +301,15 @@
     }
     if (state.paused) return;
 
-    if (humanControls('left')) steerHuman('left', state.left, ['w', 'W'], ['s', 'S']);
-    else steerAi('left', state.left);
-    if (humanControls('right')) steerHuman('right', state.right, ['ArrowUp'], ['ArrowDown']);
-    else steerAi('right', state.right);
+    if (state.mode === 'mirror-mode') {
+      steerMirror(state.left, state.right);
+    } else {
+      if (humanControls('left')) steerHuman('left', state.left, ['w', 'W'], ['s', 'S']);
+      else steerAi('left', state.left);
+      if (humanControls('right')) steerHuman('right', state.right, ['ArrowUp'], ['ArrowDown']);
+      else steerAi('right', state.right);
+    }
 
-    // Slow motion scales the player's speed setting; it never overwrites it.
     var rate = state.speed;
     if (state.slowMotionFrames > 0) {
       rate *= SLOW_MOTION_FACTOR;
@@ -530,7 +543,7 @@
     var p = canvasY(event);
     var side = p.x < WIDTH / 2 ? 'left' : 'right';
     if (state.mode === 'player-vs-ai') side = 'right';
-    if (!humanControls(side)) return;
+    if (!humanControls(side) && state.mode !== 'mirror-mode') return;
     state[side].target = p.y;
     if (event.preventDefault) event.preventDefault();
   }
