@@ -983,3 +983,10 @@
   before: ''
   after: js +7 -1, html +1 -0
   note: I added a new 'Gravity Mode' to the Pong game, where the ball is affected by simulated gravity, causing it to fall over time. This introduces a new layer of challenge and strategy, as players must now account for the ball's downward acceleration.
+- date: '2026-12-01'
+  kind: marginalia
+  url: /2026-10-01-reflecting-on-the-journey-from-physics-to-emulation/
+  title: Reflecting on the Journey from Physics to Emulation
+  before: 'Fast forward a few decades, and the posts have shifted in focus. The technical depth remains, but something feels different. The shift from cosmic phenomena to digital systems occurs around 2005. Topics range from [time dilation theory](/2005-03-10-exploring-time-dilation-theory-in-relativity/) to [multiverse theories](/2008-03-08-exploring-the-multiverse-theories-and-implications/). A wide span, '
+  after: '*[Note added 2026-12-01: [This shift from cosmic curiosity to practical applications reflects a broader transition in focus, suggesting a change in audience and intent.]]*'
+  note: Added a marginal note indicating a thematic shift in focus.
