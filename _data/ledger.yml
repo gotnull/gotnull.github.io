@@ -997,3 +997,14 @@
   before: ''
   after: js +21 -8
   note: I added a new 'Mirror Mode' to the Pong game, where both paddles move symmetrically. This creates a unique challenge and requires players to adapt their strategy, as moving one paddle will also move the other in the opposite direction.
+- date: '2026-12-02'
+  kind: marginalia
+  url: /2024-10-07-building-a-gbc-emulator-performance-optimization/
+  title: Building a Gameboy Color Emulator - Performance Optimization and Stability
+  before: 'Sound generation, particularly mixing audio channels, can consume a significant amount of CPU time. To optimize this:
+
+    - **Precompute audio data**: Cache frequently-used waveforms or audio samples to avoid recomputation.
+
+    - **Batch sound generation**: Instead of generating sound sample-by-sample, generate a block of samples at a time and process them in chunks.'
+  after: '*[Note added 2026-12-02: This transition from cosmic wonder to technical precision illustrates a broader shift in inquiry focus from the mysteries of the universe to the intricacies of emulation systems.]*'
+  note: Added a marginal note to highlight the shift from cosmic curiosity to technical focus.

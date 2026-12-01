@@ -1,11 +1,19 @@
 ---
 era: explainer
-layout: post  
-title: Building a Gameboy Color Emulator - Performance Optimization and Stability  
-subtitle: Improving Speed, Reducing Lag, and Ensuring Stability  
-tags: [Gameboy Color, GBC, emulator, performance, optimization, stability]  
-author: Lester Knight Chaykin  
-comments: true  
+layout: post
+title: Building a Gameboy Color Emulator - Performance Optimization and Stability
+subtitle: Improving Speed, Reducing Lag, and Ensuring Stability
+tags:
+- Gameboy Color
+- GBC
+- emulator
+- performance
+- optimization
+- stability
+author: Lester Knight Chaykin
+comments: true
+altered:
+- '2026-12-02'
 ---
 
 {: .box-success}  
@@ -105,6 +113,8 @@ In this example, we only call `drawTileAt()` when a tile has actually changed, s
 Sound generation, particularly mixing audio channels, can consume a significant amount of CPU time. To optimize this:
 - **Precompute audio data**: Cache frequently-used waveforms or audio samples to avoid recomputation.
 - **Batch sound generation**: Instead of generating sound sample-by-sample, generate a block of samples at a time and process them in chunks.
+
+*[Note added 2026-12-02: This transition from cosmic wonder to technical precision illustrates a broader shift in inquiry focus from the mysteries of the universe to the intricacies of emulation systems.]*
 
 For example:
 
