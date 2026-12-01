@@ -26,6 +26,7 @@
   var SLOW_MOTION_FACTOR = 0.5;
   var SLOW_MOTION_FRAMES = 30;
   var GRAVITY = 0.15;
+  var SPEED_INCREASE = 0.1; // New constant for speed increase per rally
 
   var LEFT_COLOUR = '#4fd1ff';
   var RIGHT_COLOUR = '#ff5fa2';
@@ -43,7 +44,8 @@
     'ai-vs-ai': 'AI vs AI',
     'player-vs-player': 'Multiplayer',
     'gravity-mode': 'Gravity Mode',
-    'mirror-mode': 'Mirror Mode'
+    'mirror-mode': 'Mirror Mode',
+    'dynamic-speed-mode': 'Dynamic Speed Mode' // New mode
   };
 
   var ELEMENT_IDS = [
@@ -262,6 +264,7 @@
     var offset = clamp((b.y + BALL_SIZE / 2 - centre) / (PADDLE_HEIGHT / 2), -1, 1);
     var angle = offset * (Math.PI / 3);
     var speed = Math.min(Math.sqrt(b.vx * b.vx + b.vy * b.vy) * 1.04, BALL_SPEED * 2.4);
+    if (state.mode === 'dynamic-speed-mode') speed += SPEED_INCREASE; // Increase speed in dynamic mode
     var direction = side === 'left' ? 1 : -1;
     b.vx = Math.cos(angle) * speed * direction;
     b.vy = Math.sin(angle) * speed;
