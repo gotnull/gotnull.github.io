@@ -1015,3 +1015,10 @@
   before: ''
   after: js +4 -1
   note: I added a new 'Dynamic Speed Mode' where the speed of the ball gradually increases with each rally, making the game progressively more challenging. This change aims to add a new layer of difficulty and excitement to the game.
+- date: '2026-12-03'
+  kind: game
+  url: /pong-game/
+  title: Pong
+  before: ''
+  after: js +43 -3
+  note: I added a new 'Obstacle Mode' to the Pong game, where static obstacles appear on the field, requiring players to navigate around them to hit the ball. This introduces a new challenge and strategic element to the game.

@@ -26,7 +26,7 @@
   var SLOW_MOTION_FACTOR = 0.5;
   var SLOW_MOTION_FRAMES = 30;
   var GRAVITY = 0.15;
-  var SPEED_INCREASE = 0.1; // New constant for speed increase per rally
+  var SPEED_INCREASE = 0.1;
 
   var LEFT_COLOUR = '#4fd1ff';
   var RIGHT_COLOUR = '#ff5fa2';
@@ -39,13 +39,18 @@
   var flashAlpha = 0;
   var interacted = false;
 
+  var OBSTACLE_COUNT = 3;
+  var OBSTACLE_WIDTH = 20;
+  var OBSTACLE_HEIGHT = 80;
+
   var MODES = {
     'player-vs-ai': 'Player vs AI',
     'ai-vs-ai': 'AI vs AI',
     'player-vs-player': 'Multiplayer',
     'gravity-mode': 'Gravity Mode',
     'mirror-mode': 'Mirror Mode',
-    'dynamic-speed-mode': 'Dynamic Speed Mode' // New mode
+    'dynamic-speed-mode': 'Dynamic Speed Mode',
+    'obstacle-mode': 'Obstacle Mode' // New mode
   };
 
   var ELEMENT_IDS = [
@@ -69,7 +74,8 @@
     winner: null,
     restartAt: 0,
     frame: 0,
-    slowMotionFrames: 0
+    slowMotionFrames: 0,
+    obstacles: []
   };
   var keys = {};
   var trail = [];
@@ -164,6 +170,18 @@
     });
     var active = { 'player-vs-ai': 'startGame', 'ai-vs-ai': 'startAI', 'player-vs-player': 'startMultiplayer' }[mode];
     if (el[active] && el[active].classList) el[active].classList.add('active');
+
+    if (mode === 'obstacle-mode') {
+      state.obstacles = [];
+      for (var i = 0; i < OBSTACLE_COUNT; i++) {
+        state.obstacles.push({
+          x: Math.random() * (WIDTH - OBSTACLE_WIDTH),
+          y: Math.random() * (HEIGHT - OBSTACLE_HEIGHT)
+        });
+      }
+    } else {
+      state.obstacles = [];
+    }
   }
 
   function pause() {
@@ -350,6 +368,19 @@
     if (b.x + BALL_SIZE < 0) score('right');
     else if (b.x > WIDTH) score('left');
 
+    if (state.mode === 'obstacle-mode') {
+      for (var o = 0; o < state.obstacles.length; o++) {
+        var obs = state.obstacles[o];
+        if (b.x < obs.x + OBSTACLE_WIDTH && b.x + BALL_SIZE > obs.x &&
+            b.y < obs.y + OBSTACLE_HEIGHT && b.y + BALL_SIZE > obs.y) {
+          if (b.vx < 0) b.x = obs.x + OBSTACLE_WIDTH;
+          else b.x = obs.x - BALL_SIZE;
+          b.vx *= -1;
+          play('bounce');
+        }
+      }
+    }
+
     trail.push({ x: b.x, y: b.y });
     if (trail.length > TRAIL_LENGTH) trail.shift();
 
@@ -450,6 +481,15 @@
       rect(p.x, p.y, p.size, p.size, p.colour);
     }
     ctx.globalAlpha = 1;
+
+    if (state.mode === 'obstacle-mode') {
+      for (var o = 0; o < state.obstacles.length; o++) {
+        var obs = state.obstacles[o];
+        glow('#ffcc00', 12);
+        rect(obs.x, obs.y, OBSTACLE_WIDTH, OBSTACLE_HEIGHT, '#ffcc00');
+        noGlow();
+      }
+    }
 
     var scale = 1 + (scorePop / SCORE_POP_FRAMES) * 0.5;
     ctx.textAlign = 'center';
