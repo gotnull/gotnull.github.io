@@ -50,7 +50,8 @@
     'gravity-mode': 'Gravity Mode',
     'mirror-mode': 'Mirror Mode',
     'dynamic-speed-mode': 'Dynamic Speed Mode',
-    'obstacle-mode': 'Obstacle Mode' // New mode
+    'obstacle-mode': 'Obstacle Mode',
+    'reverse-mode': 'Reverse Mode' // New mode
   };
 
   var ELEMENT_IDS = [
@@ -284,6 +285,7 @@
     var speed = Math.min(Math.sqrt(b.vx * b.vx + b.vy * b.vy) * 1.04, BALL_SPEED * 2.4);
     if (state.mode === 'dynamic-speed-mode') speed += SPEED_INCREASE; // Increase speed in dynamic mode
     var direction = side === 'left' ? 1 : -1;
+    if (state.mode === 'reverse-mode') direction *= -1; // Reverse the direction
     b.vx = Math.cos(angle) * speed * direction;
     b.vy = Math.sin(angle) * speed;
     b.x = side === 'left' ? PADDLE_WIDTH : WIDTH - PADDLE_WIDTH - BALL_SIZE;

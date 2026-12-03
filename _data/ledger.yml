@@ -1022,3 +1022,10 @@
   before: ''
   after: js +43 -3
   note: I added a new 'Obstacle Mode' to the Pong game, where static obstacles appear on the field, requiring players to navigate around them to hit the ball. This introduces a new challenge and strategic element to the game.
+- date: '2026-12-04'
+  kind: game
+  url: /pong-game/
+  title: Pong
+  before: ''
+  after: js +3 -1
+  note: I added a new 'Reverse Mode' where the ball reverses direction when it hits a paddle, but its speed remains the same. This change provides a unique twist to the traditional gameplay, requiring players to adapt their strategies.
