@@ -51,7 +51,8 @@
     'mirror-mode': 'Mirror Mode',
     'dynamic-speed-mode': 'Dynamic Speed Mode',
     'obstacle-mode': 'Obstacle Mode',
-    'reverse-mode': 'Reverse Mode' // New mode
+    'reverse-mode': 'Reverse Mode',
+    'color-change-mode': 'Color Change Mode' // New mode
   };
 
   var ELEMENT_IDS = [
@@ -277,6 +278,10 @@
     }
   }
 
+  function randomColor() {
+    return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+  }
+
   function bounceOff(paddle, side) {
     var b = state.ball;
     var centre = paddle.y + PADDLE_HEIGHT / 2;
@@ -292,6 +297,11 @@
     paddle.flash = FLASH_FRAMES;
     rally += 1;
     if (rally > bestRally) bestRally = rally;
+    if (state.mode === 'color-change-mode') {
+      LEFT_COLOUR = randomColor();
+      RIGHT_COLOUR = randomColor();
+      BALL_COLOUR = randomColor();
+    }
     spawnParticles(b.x + BALL_SIZE / 2, b.y + BALL_SIZE / 2, side === 'left' ? LEFT_COLOUR : RIGHT_COLOUR);
     play('hit');
   }

@@ -1036,3 +1036,10 @@
   before: Lester Knight Chaykin
   after: L. K. Chaykin
   note: Mentioned the recent alteration to a steganography post.
+- date: '2026-12-05'
+  kind: game
+  url: /pong-game/
+  title: Pong
+  before: ''
+  after: js +11 -1
+  note: I added a new 'Color Change Mode' where the ball and paddles change colors randomly upon each collision. This enhances the visual dynamics of the game and makes each playthrough visually distinct.
