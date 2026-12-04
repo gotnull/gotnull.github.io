@@ -1029,3 +1029,10 @@
   before: ''
   after: js +3 -1
   note: I added a new 'Reverse Mode' where the ball reverses direction when it hits a paddle, but its speed remains the same. This change provides a unique twist to the traditional gameplay, requiring players to adapt their strategies.
+- date: '2026-12-05'
+  kind: author
+  url: /2025-10-06-building-robust-multi-file-steganography-tool-in-python/
+  title: Building a Robust Multi-File Steganography Tool in Python
+  before: Lester Knight Chaykin
+  after: L. K. Chaykin
+  note: Mentioned the recent alteration to a steganography post.

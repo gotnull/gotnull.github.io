@@ -1,14 +1,23 @@
 ---
 era: explainer
 layout: post
-title: "Building a Robust Multi-File Steganography Tool in Python"
-subtitle: "Hiding Multiple Secrets within Images using LSB Manipulation and Python"
-tags: [steganography, security, python, image processing, LSB, data hiding, cryptography]
-author: Lester Knight Chaykin
+title: Building a Robust Multi-File Steganography Tool in Python
+subtitle: Hiding Multiple Secrets within Images using LSB Manipulation and Python
+tags:
+- steganography
+- security
+- python
+- image processing
+- LSB
+- data hiding
+- cryptography
+author: L. K. Chaykin
 comments: true
 mathjax: false
 readtime: true
 date: 2025-10-05 16:00:00 +0000
+altered:
+- '2026-12-05'
 ---
 
 ## Introduction
