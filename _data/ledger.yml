@@ -1043,3 +1043,10 @@
   before: ''
   after: js +11 -1
   note: I added a new 'Color Change Mode' where the ball and paddles change colors randomly upon each collision. This enhances the visual dynamics of the game and makes each playthrough visually distinct.
+- date: '2026-12-06'
+  kind: game
+  url: /pong-game/
+  title: Pong
+  before: ''
+  after: js +30 -23
+  note: I added a new 'Random Size Mode' where the ball size changes randomly upon each paddle collision. This introduces a new layer of unpredictability and challenge to the game.

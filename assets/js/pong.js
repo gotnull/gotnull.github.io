@@ -52,7 +52,8 @@
     'dynamic-speed-mode': 'Dynamic Speed Mode',
     'obstacle-mode': 'Obstacle Mode',
     'reverse-mode': 'Reverse Mode',
-    'color-change-mode': 'Color Change Mode' // New mode
+    'color-change-mode': 'Color Change Mode',
+    'random-size-mode': 'Random Size Mode' // New mode
   };
 
   var ELEMENT_IDS = [
@@ -71,7 +72,7 @@
     sound: false,
     left: { y: 0, score: 0, flash: 0, target: null, powerUp: 0 },
     right: { y: 0, score: 0, flash: 0, target: null, powerUp: 0 },
-    ball: { x: 0, y: 0, vx: 0, vy: 0 },
+    ball: { x: 0, y: 0, vx: 0, vy: 0, size: BALL_SIZE },
     powerUp: null,
     winner: null,
     restartAt: 0,
@@ -126,8 +127,9 @@
 
   function resetBall(direction) {
     var b = state.ball;
-    b.x = WIDTH / 2 - BALL_SIZE / 2;
-    b.y = HEIGHT / 2 - BALL_SIZE / 2;
+    b.size = BALL_SIZE;
+    b.x = WIDTH / 2 - b.size / 2;
+    b.y = HEIGHT / 2 - b.size / 2;
     var angle = (Math.random() - 0.5) * (Math.PI / 2);
     b.vx = Math.cos(angle) * BALL_SPEED * (direction || (Math.random() < 0.5 ? -1 : 1));
     b.vy = Math.sin(angle) * BALL_SPEED;
@@ -238,7 +240,7 @@
     var distance = side === 'left' ? b.x : WIDTH - b.x;
     var target = HEIGHT / 2;
     if (approaching && distance < AI_REACTION_DISTANCE) {
-      target = b.y + BALL_SIZE / 2;
+      target = b.y + b.size / 2;
     }
     var diff = target - (paddle.y + PADDLE_HEIGHT / 2);
     movePaddle(paddle, clamp(diff * 0.2, -AI_MAX_SPEED, AI_MAX_SPEED));
@@ -282,10 +284,14 @@
     return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
   }
 
+  function randomBallSize() {
+    return BALL_SIZE * (0.5 + Math.random());
+  }
+
   function bounceOff(paddle, side) {
     var b = state.ball;
     var centre = paddle.y + PADDLE_HEIGHT / 2;
-    var offset = clamp((b.y + BALL_SIZE / 2 - centre) / (PADDLE_HEIGHT / 2), -1, 1);
+    var offset = clamp((b.y + b.size / 2 - centre) / (PADDLE_HEIGHT / 2), -1, 1);
     var angle = offset * (Math.PI / 3);
     var speed = Math.min(Math.sqrt(b.vx * b.vx + b.vy * b.vy) * 1.04, BALL_SPEED * 2.4);
     if (state.mode === 'dynamic-speed-mode') speed += SPEED_INCREASE; // Increase speed in dynamic mode
@@ -293,7 +299,8 @@
     if (state.mode === 'reverse-mode') direction *= -1; // Reverse the direction
     b.vx = Math.cos(angle) * speed * direction;
     b.vy = Math.sin(angle) * speed;
-    b.x = side === 'left' ? PADDLE_WIDTH : WIDTH - PADDLE_WIDTH - BALL_SIZE;
+    b.x = side === 'left' ? PADDLE_WIDTH : WIDTH - PADDLE_WIDTH - b.size;
+    b.size = state.mode === 'random-size-mode' ? randomBallSize() : BALL_SIZE; // Random size in random-size mode
     paddle.flash = FLASH_FRAMES;
     rally += 1;
     if (rally > bestRally) bestRally = rally;
@@ -302,7 +309,7 @@
       RIGHT_COLOUR = randomColor();
       BALL_COLOUR = randomColor();
     }
-    spawnParticles(b.x + BALL_SIZE / 2, b.y + BALL_SIZE / 2, side === 'left' ? LEFT_COLOUR : RIGHT_COLOUR);
+    spawnParticles(b.x + b.size / 2, b.y + b.size / 2, side === 'left' ? LEFT_COLOUR : RIGHT_COLOUR);
     play('hit');
   }
 
@@ -359,34 +366,34 @@
 
     if (state.powerUp) {
       var pu = state.powerUp;
-      if (b.x < pu.x + BALL_SIZE && b.x + BALL_SIZE > pu.x && b.y < pu.y + BALL_SIZE && b.y + BALL_SIZE > pu.y) {
+      if (b.x < pu.x + b.size && b.x + b.size > pu.x && b.y < pu.y + b.size && b.y + b.size > pu.y) {
         collectPowerUp(b.vx < 0 ? 'left' : 'right');
       }
     }
 
     if (b.y <= 0) { b.y = 0; b.vy = Math.abs(b.vy); play('bounce'); }
-    if (b.y >= HEIGHT - BALL_SIZE) { b.y = HEIGHT - BALL_SIZE; b.vy = -Math.abs(b.vy); play('bounce'); }
+    if (b.y >= HEIGHT - b.size) { b.y = HEIGHT - b.size; b.vy = -Math.abs(b.vy); play('bounce'); }
 
-    if (b.vx < 0 && b.x <= PADDLE_WIDTH && b.x + BALL_SIZE >= 0 &&
-        b.y + BALL_SIZE >= state.left.y && b.y <= state.left.y + PADDLE_HEIGHT) {
+    if (b.vx < 0 && b.x <= PADDLE_WIDTH && b.x + b.size >= 0 &&
+        b.y + b.size >= state.left.y && b.y <= state.left.y + PADDLE_HEIGHT) {
       bounceOff(state.left, 'left');
       state.slowMotionFrames = SLOW_MOTION_FRAMES;
-    } else if (b.vx > 0 && b.x + BALL_SIZE >= WIDTH - PADDLE_WIDTH && b.x <= WIDTH &&
-        b.y + BALL_SIZE >= state.right.y && b.y <= state.right.y + PADDLE_HEIGHT) {
+    } else if (b.vx > 0 && b.x + b.size >= WIDTH - PADDLE_WIDTH && b.x <= WIDTH &&
+        b.y + b.size >= state.right.y && b.y <= state.right.y + PADDLE_HEIGHT) {
       bounceOff(state.right, 'right');
       state.slowMotionFrames = SLOW_MOTION_FRAMES;
     }
 
-    if (b.x + BALL_SIZE < 0) score('right');
+    if (b.x + b.size < 0) score('right');
     else if (b.x > WIDTH) score('left');
 
     if (state.mode === 'obstacle-mode') {
       for (var o = 0; o < state.obstacles.length; o++) {
         var obs = state.obstacles[o];
-        if (b.x < obs.x + OBSTACLE_WIDTH && b.x + BALL_SIZE > obs.x &&
-            b.y < obs.y + OBSTACLE_HEIGHT && b.y + BALL_SIZE > obs.y) {
+        if (b.x < obs.x + OBSTACLE_WIDTH && b.x + b.size > obs.x &&
+            b.y < obs.y + OBSTACLE_HEIGHT && b.y + b.size > obs.y) {
           if (b.vx < 0) b.x = obs.x + OBSTACLE_WIDTH;
-          else b.x = obs.x - BALL_SIZE;
+          else b.x = obs.x - b.size;
           b.vx *= -1;
           play('bounce');
         }
@@ -472,12 +479,12 @@
     for (var i = 0; i < trail.length; i++) {
       var k = i / trail.length;
       ctx.globalAlpha = k * 0.45;
-      var size = BALL_SIZE * (0.4 + 0.6 * k);
-      rect(trail[i].x + (BALL_SIZE - size) / 2, trail[i].y + (BALL_SIZE - size) / 2, size, size, state.ball.vx < 0 ? RIGHT_COLOUR : LEFT_COLOUR);
+      var size = state.ball.size * (0.4 + 0.6 * k);
+      rect(trail[i].x + (state.ball.size - size) / 2, trail[i].y + (state.ball.size - size) / 2, size, size, state.ball.vx < 0 ? RIGHT_COLOUR : LEFT_COLOUR);
     }
     ctx.globalAlpha = 1;
     glow('#ffffff', 16);
-    rect(state.ball.x, state.ball.y, BALL_SIZE, BALL_SIZE, BALL_COLOUR);
+    rect(state.ball.x, state.ball.y, state.ball.size, state.ball.size, BALL_COLOUR);
     noGlow();
 
     if (state.powerUp) {
@@ -698,7 +705,7 @@
         sound: state.sound,
         winner: state.winner,
         frame: state.frame,
-        ball: { x: state.ball.x, y: state.ball.y, vx: state.ball.vx, vy: state.ball.vy },
+        ball: { x: state.ball.x, y: state.ball.y, vx: state.ball.vx, vy: state.ball.vy, size: state.ball.size },
         scores: { left: state.left.score, right: state.right.score },
         paddles: { left: state.left.y, right: state.right.y }
       };
