@@ -1050,3 +1050,10 @@
   before: ''
   after: js +30 -23
   note: I added a new 'Random Size Mode' where the ball size changes randomly upon each paddle collision. This introduces a new layer of unpredictability and challenge to the game.
+- date: '2026-12-07'
+  kind: game
+  url: /pong-game/
+  title: Pong
+  before: ''
+  after: js +11 -1
+  note: I added a 'Time Warp Mode' where time periodically speeds up and slows down, creating dynamic gameplay and requiring players to adapt their strategies. This enhances the challenge and excitement during matches. All other code and resources remain unchanged.

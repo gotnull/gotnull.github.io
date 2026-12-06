@@ -27,6 +27,8 @@
   var SLOW_MOTION_FRAMES = 30;
   var GRAVITY = 0.15;
   var SPEED_INCREASE = 0.1;
+  var TIME_WARP_INTERVAL = 300;
+  var TIME_WARP_SPEED = 2;
 
   var LEFT_COLOUR = '#4fd1ff';
   var RIGHT_COLOUR = '#ff5fa2';
@@ -53,7 +55,8 @@
     'obstacle-mode': 'Obstacle Mode',
     'reverse-mode': 'Reverse Mode',
     'color-change-mode': 'Color Change Mode',
-    'random-size-mode': 'Random Size Mode' // New mode
+    'random-size-mode': 'Random Size Mode',
+    'time-warp-mode': 'Time Warp Mode' // New mode
   };
 
   var ELEMENT_IDS = [
@@ -78,6 +81,7 @@
     restartAt: 0,
     frame: 0,
     slowMotionFrames: 0,
+    timeWarpFrames: 0,
     obstacles: []
   };
   var keys = {};
@@ -354,6 +358,12 @@
     if (state.slowMotionFrames > 0) {
       rate *= SLOW_MOTION_FACTOR;
       state.slowMotionFrames -= 1;
+    }
+
+    if (state.mode === 'time-warp-mode') {
+      if (state.frame % TIME_WARP_INTERVAL < TIME_WARP_INTERVAL / 2) {
+        rate *= TIME_WARP_SPEED;
+      }
     }
 
     var b = state.ball;
