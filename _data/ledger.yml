@@ -1057,3 +1057,10 @@
   before: ''
   after: js +11 -1
   note: I added a 'Time Warp Mode' where time periodically speeds up and slows down, creating dynamic gameplay and requiring players to adapt their strategies. This enhances the challenge and excitement during matches. All other code and resources remain unchanged.
+- date: '2026-12-08'
+  kind: game
+  url: /pong-game/
+  title: Pong
+  before: ''
+  after: js +72 -2
+  note: I added a new 'Warp Gate Mode' to the Pong game, where moving warp gates periodically appear on the field. These gates instantly teleport the ball to another random location, adding an element of surprise and unpredictability to the gameplay.

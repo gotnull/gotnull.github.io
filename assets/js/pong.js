@@ -29,11 +29,16 @@
   var SPEED_INCREASE = 0.1;
   var TIME_WARP_INTERVAL = 300;
   var TIME_WARP_SPEED = 2;
+  var WARP_GATE_COUNT = 2;
+  var WARP_GATE_SIZE = 30;
+  var WARP_GATE_INTERVAL = 500;
+  var WARP_GATE_DURATION = 200;
 
   var LEFT_COLOUR = '#4fd1ff';
   var RIGHT_COLOUR = '#ff5fa2';
   var BALL_COLOUR = '#ffffff';
   var POWER_UP_COLOUR = '#ffff00';
+  var WARP_GATE_COLOUR = '#00ff00';
   var STAR_COUNT = 70;
   var stars = [];
   var rally = 0;
@@ -56,7 +61,8 @@
     'reverse-mode': 'Reverse Mode',
     'color-change-mode': 'Color Change Mode',
     'random-size-mode': 'Random Size Mode',
-    'time-warp-mode': 'Time Warp Mode' // New mode
+    'time-warp-mode': 'Time Warp Mode',
+    'warp-gate-mode': 'Warp Gate Mode' // New mode
   };
 
   var ELEMENT_IDS = [
@@ -82,7 +88,8 @@
     frame: 0,
     slowMotionFrames: 0,
     timeWarpFrames: 0,
-    obstacles: []
+    obstacles: [],
+    warpGates: []
   };
   var keys = {};
   var trail = [];
@@ -189,6 +196,20 @@
       }
     } else {
       state.obstacles = [];
+    }
+
+    if (mode === 'warp-gate-mode') {
+      state.warpGates = [];
+      for (var j = 0; j < WARP_GATE_COUNT; j++) {
+        state.warpGates.push({
+          x: Math.random() * (WIDTH - WARP_GATE_SIZE),
+          y: Math.random() * (HEIGHT - WARP_GATE_SIZE),
+          active: false,
+          timer: WARP_GATE_INTERVAL
+        });
+      }
+    } else {
+      state.warpGates = [];
     }
   }
 
@@ -335,6 +356,41 @@
     resetBall(side === 'left' ? 1 : -1);
   }
 
+  function updateWarpGates() {
+    if (state.mode !== 'warp-gate-mode') return;
+
+    state.warpGates.forEach(function (gate) {
+      gate.timer -= 1;
+      if (gate.timer <= 0) {
+        if (gate.active) {
+          gate.active = false;
+          gate.timer = WARP_GATE_INTERVAL;
+        } else {
+          gate.x = Math.random() * (WIDTH - WARP_GATE_SIZE);
+          gate.y = Math.random() * (HEIGHT - WARP_GATE_SIZE);
+          gate.active = true;
+          gate.timer = WARP_GATE_DURATION;
+        }
+      }
+    });
+  }
+
+  function checkWarpGateCollision() {
+    if (state.mode !== 'warp-gate-mode') return;
+
+    state.warpGates.forEach(function (gate) {
+      if (gate.active) {
+        var b = state.ball;
+        if (b.x < gate.x + WARP_GATE_SIZE && b.x + b.size > gate.x &&
+            b.y < gate.y + WARP_GATE_SIZE && b.y + b.size > gate.y) {
+          b.x = Math.random() * (WIDTH - b.size);
+          b.y = Math.random() * (HEIGHT - b.size);
+          play('bounce');
+        }
+      }
+    });
+  }
+
   function step() {
     state.frame += 1;
     if (!state.running) return;
@@ -409,6 +465,9 @@
         }
       }
     }
+
+    updateWarpGates();
+    checkWarpGateCollision();
 
     trail.push({ x: b.x, y: b.y });
     if (trail.length > TRAIL_LENGTH) trail.shift();
@@ -517,6 +576,17 @@
         glow('#ffcc00', 12);
         rect(obs.x, obs.y, OBSTACLE_WIDTH, OBSTACLE_HEIGHT, '#ffcc00');
         noGlow();
+      }
+    }
+
+    if (state.mode === 'warp-gate-mode') {
+      for (var w = 0; w < state.warpGates.length; w++) {
+        var gate = state.warpGates[w];
+        if (gate.active) {
+          glow(WARP_GATE_COLOUR, 10);
+          rect(gate.x, gate.y, WARP_GATE_SIZE, WARP_GATE_SIZE, WARP_GATE_COLOUR);
+          noGlow();
+        }
       }
     }
 
