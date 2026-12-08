@@ -1064,3 +1064,10 @@
   before: ''
   after: js +72 -2
   note: I added a new 'Warp Gate Mode' to the Pong game, where moving warp gates periodically appear on the field. These gates instantly teleport the ball to another random location, adding an element of surprise and unpredictability to the gameplay.
+- date: '2026-12-09'
+  kind: redaction
+  url: /2025-10-26-exploring-the-game-boy-s-audio-system-a-deep-dive-into-sound-programming/
+  title: 'Exploring the Game Boy''s Audio System: A Deep Dive into Sound Programming'
+  before: 'Here’s a simple way to integrate real-time audio streaming:'
+  after: '[sentence removed 2026-12-09]'
+  note: The alteration to the Game Boy audio system post highlights narrative gaps.

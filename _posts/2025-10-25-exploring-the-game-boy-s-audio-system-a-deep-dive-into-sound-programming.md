@@ -1,9 +1,13 @@
 ---
 era: explainer
 layout: post
-title: "Exploring the Game Boy's Audio System: A Deep Dive into Sound Programming"
-subtitle: "How to emulate and program the Game Boy Sound System using modern tools"
-tags: [emulation, Game Boy, audio programming, sound synthesis]
+title: 'Exploring the Game Boy''s Audio System: A Deep Dive into Sound Programming'
+subtitle: How to emulate and program the Game Boy Sound System using modern tools
+tags:
+- emulation
+- Game Boy
+- audio programming
+- sound synthesis
 author: Lester Knight Chaykin
 comments: true
 mathjax: false
@@ -12,6 +16,8 @@ date: 2025-10-25 13:18:14 +0000
 cover-img: /assets/img/posts/exploring-the-game-boy-s-audio-system-a-deep-dive-into-sound-programming.jpg
 thumbnail-img: /assets/img/posts/exploring-the-game-boy-s-audio-system-a-deep-dive-into-sound-programming.jpg
 share-img: /assets/img/posts/exploring-the-game-boy-s-audio-system-a-deep-dive-into-sound-programming.jpg
+altered:
+- '2026-12-09'
 ---
 
 In today's post, we're diving into the nostalgic world of the Game Boy and its audio system. The Game Boy, a pillar of handheld gaming, not only provided us with unforgettable gaming experiences but also had a unique sound system that continues to be popular among chiptune artists and retro enthusiasts. We'll explore how to emulate and program the Game Boy's sound system, specifically focusing on how to recreate these sounds using modern programming tools.
@@ -66,7 +72,7 @@ When dealing with audio emulation, timing issues are common. For instance, if th
 
 ## Practical Implementation: Generating Sounds
 
-To hear the sounds, you would need to integrate an audio library that can handle real-time audio output. Libraries like SDL or PortAudio are excellent choices for such tasks. Here’s a simple way to integrate real-time audio streaming:
+To hear the sounds, you would need to integrate an audio library that can handle real-time audio output. Libraries like SDL or PortAudio are excellent choices for such tasks. [sentence removed 2026-12-09]
 
 ```c++
 // This is a pseudo-code and needs appropriate audio library functions to work
