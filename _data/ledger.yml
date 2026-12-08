@@ -1071,3 +1071,10 @@
   before: 'Here’s a simple way to integrate real-time audio streaming:'
   after: '[sentence removed 2026-12-09]'
   note: The alteration to the Game Boy audio system post highlights narrative gaps.
+- date: '2026-12-09'
+  kind: game
+  url: /pong-game/
+  title: Pong
+  before: ''
+  after: js +18 -1
+  note: I added a 'Magnet Mode' to the Pong game, where the paddles attract the ball when it's near, creating new strategic interactions. This mode introduces a unique twist to the gameplay by allowing players to manipulate the ball's trajectory more dynamically.

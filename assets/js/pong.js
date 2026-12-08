@@ -33,6 +33,7 @@
   var WARP_GATE_SIZE = 30;
   var WARP_GATE_INTERVAL = 500;
   var WARP_GATE_DURATION = 200;
+  var MAGNETIC_FORCE = 0.2;
 
   var LEFT_COLOUR = '#4fd1ff';
   var RIGHT_COLOUR = '#ff5fa2';
@@ -62,7 +63,8 @@
     'color-change-mode': 'Color Change Mode',
     'random-size-mode': 'Random Size Mode',
     'time-warp-mode': 'Time Warp Mode',
-    'warp-gate-mode': 'Warp Gate Mode' // New mode
+    'warp-gate-mode': 'Warp Gate Mode',
+    'magnet-mode': 'Magnet Mode' // New mode
   };
 
   var ELEMENT_IDS = [
@@ -145,6 +147,16 @@
     b.vx = Math.cos(angle) * BALL_SPEED * (direction || (Math.random() < 0.5 ? -1 : 1));
     b.vy = Math.sin(angle) * BALL_SPEED;
     trail = [];
+  }
+
+  function applyMagneticForce(paddle) {
+    var b = state.ball;
+    var paddleCenter = paddle.y + PADDLE_HEIGHT / 2;
+    var distance = Math.abs(b.y + b.size / 2 - paddleCenter);
+    if (distance < PADDLE_HEIGHT) {
+      var force = MAGNETIC_FORCE * (1 - distance / PADDLE_HEIGHT);
+      b.vy += (paddleCenter < b.y ? force : -force);
+    }
   }
 
   function spawnPowerUp() {
@@ -464,6 +476,11 @@
           play('bounce');
         }
       }
+    }
+
+    if (state.mode === 'magnet-mode') {
+      applyMagneticForce(state.left);
+      applyMagneticForce(state.right);
     }
 
     updateWarpGates();
