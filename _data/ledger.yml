@@ -1078,3 +1078,10 @@
   before: ''
   after: js +18 -1
   note: I added a 'Magnet Mode' to the Pong game, where the paddles attract the ball when it's near, creating new strategic interactions. This mode introduces a unique twist to the gameplay by allowing players to manipulate the ball's trajectory more dynamically.
+- date: '2026-12-10'
+  kind: game
+  url: /pong-game/
+  title: Pong
+  before: ''
+  after: js +117 -97
+  note: I added a new 'Split Ball Mode' where the ball splits into two when it hits a paddle, each with its own trajectory. This introduces a unique challenge, as players must now track and return multiple balls simultaneously.
