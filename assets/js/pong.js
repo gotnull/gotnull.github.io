@@ -34,7 +34,8 @@
   var WARP_GATE_INTERVAL = 500;
   var WARP_GATE_DURATION = 200;
   var MAGNETIC_FORCE = 0.2;
-  var SPLIT_BALL_ANGLE = Math.PI / 6; // New constant for split angle
+  var SPLIT_BALL_ANGLE = Math.PI / 6;
+  var CURVE_INTENSITY = 0.005;
 
   var LEFT_COLOUR = '#4fd1ff';
   var RIGHT_COLOUR = '#ff5fa2';
@@ -66,7 +67,8 @@
     'time-warp-mode': 'Time Warp Mode',
     'warp-gate-mode': 'Warp Gate Mode',
     'magnet-mode': 'Magnet Mode',
-    'split-ball-mode': 'Split Ball Mode' // New mode
+    'split-ball-mode': 'Split Ball Mode',
+    'curve-ball-mode': 'Curve Ball Mode' // New mode
   };
 
   var ELEMENT_IDS = [
@@ -85,7 +87,7 @@
     sound: false,
     left: { y: 0, score: 0, flash: 0, target: null, powerUp: 0 },
     right: { y: 0, score: 0, flash: 0, target: null, powerUp: 0 },
-    balls: [{ x: 0, y: 0, vx: 0, vy: 0, size: BALL_SIZE }], // Modified to hold multiple balls
+    balls: [{ x: 0, y: 0, vx: 0, vy: 0, size: BALL_SIZE }],
     powerUp: null,
     winner: null,
     restartAt: 0,
@@ -136,7 +138,6 @@
       var p = sounds[name].play();
       if (p && typeof p.catch === 'function') p.catch(function () {});
     } catch (e) {
-      // Autoplay policy or a missing file. Ignore.
     }
   }
 
@@ -284,7 +285,7 @@
   }
 
   function steerAi(side, paddle) {
-    var b = state.balls[0]; // Use the first ball for AI calculations
+    var b = state.balls[0];
     var approaching = side === 'left' ? b.vx < 0 : b.vx > 0;
     var distance = side === 'left' ? b.x : WIDTH - b.x;
     var target = HEIGHT / 2;
@@ -343,17 +344,17 @@
       var offset = clamp((ball.y + ball.size / 2 - centre) / (PADDLE_HEIGHT / 2), -1, 1);
       var angle = offset * (Math.PI / 3);
       var speed = Math.min(Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy) * 1.04, BALL_SPEED * 2.4);
-      if (state.mode === 'dynamic-speed-mode') speed += SPEED_INCREASE; // Increase speed in dynamic mode
+      if (state.mode === 'dynamic-speed-mode') speed += SPEED_INCREASE;
       var direction = side === 'left' ? 1 : -1;
-      if (state.mode === 'reverse-mode') direction *= -1; // Reverse the direction
+      if (state.mode === 'reverse-mode') direction *= -1;
       ball.vx = Math.cos(angle) * speed * direction;
       ball.vy = Math.sin(angle) * speed;
       ball.x = side === 'left' ? PADDLE_WIDTH : WIDTH - PADDLE_WIDTH - ball.size;
-      ball.size = state.mode === 'random-size-mode' ? randomBallSize() : BALL_SIZE; // Random size in random-size mode
+      ball.size = state.mode === 'random-size-mode' ? randomBallSize() : BALL_SIZE;
       paddle.flash = FLASH_FRAMES;
       rally += 1;
       if (rally > bestRally) bestRally = rally;
-      if (state.mode === 'split-ball-mode') splitBall(ball, side); // Split ball in split-ball mode
+      if (state.mode === 'split-ball-mode') splitBall(ball, side);
       if (state.mode === 'color-change-mode') {
         LEFT_COLOUR = randomColor();
         RIGHT_COLOUR = randomColor();
@@ -455,6 +456,11 @@
 
       if (state.mode === 'gravity-mode') {
         ball.vy += GRAVITY;
+      }
+
+      if (state.mode === 'curve-ball-mode') {
+        var curve = CURVE_INTENSITY * ball.vx;
+        ball.vy += curve;
       }
 
       if (state.powerUp) {
@@ -759,7 +765,6 @@
         if (p && typeof p.catch === 'function') p.catch(function () {});
       }
     } catch (e) {
-      // Not available. Ignore.
     }
   }
 
