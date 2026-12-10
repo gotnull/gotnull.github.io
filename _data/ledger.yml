@@ -1085,3 +1085,10 @@
   before: ''
   after: js +117 -97
   note: I added a new 'Split Ball Mode' where the ball splits into two when it hits a paddle, each with its own trajectory. This introduces a unique challenge, as players must now track and return multiple balls simultaneously.
+- date: '2026-12-11'
+  kind: redaction
+  url: /2003-07-02-advancements-in-programming-languages-and-their-impact/
+  title: Advancements in Programming Languages and Their Impact
+  before: Static type checking and sophisticated error handling mechanisms reduce runtime errors and improve overall code quality.
+  after: '[sentence removed 2026-12-11]'
+  note: Addressed narrative gaps identified in the programming languages post.
