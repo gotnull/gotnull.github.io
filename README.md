@@ -34,25 +34,51 @@ rm _posts/$(date +%Y-%m-%d)-re-reading-the-first-entry*.md
 
 ## The game
 
-The same program maintains `/pong-game/`. `ghost/pong_improver.py` runs
-daily from `.github/workflows/improve_pong.yaml`, half an hour after the
-writer. It asks the model for one change to the game, small or large, then
-plays the result through `ghost/pong_check.js`: headless Chrome loads the
-real page, presses every button, sends keys and touches and advances the
-simulation tens of thousands of ticks through the game's own `step()`
-hook. A change that fails is thrown away and nothing is written. A change
-that passes is kept and appended to the ledger as a row of kind `game`.
-The game cannot be left broken by a run; it can only be left as it was.
+The same program makes the game at `/game/` (`/pong-game/` redirects there).
+It began as Pong; the brief in `ghost/game_prompt.md` gives the program the
+creative decisions, including replacing it with a different game.
 
-The game may use libraries from `_data/pong_library_catalog.yml` (three.js,
-matter.js, howler, pinned) by naming them in `_data/pong_libs.yml`; the
-layout loads them before `pong.js`. The check needs Node 22, Chrome and
-`npm install --prefix ghost` (puppeteer-core).
+It runs on the owner's Mac, not in Actions, because Codex is signed in there
+with a ChatGPT account and OpenAI says not to put that sign-in in CI for a
+public repository. launchd (`ghost/com.gotnull.game-improver.plist`) starts
+`ghost/run_game_improver.sh` four times a day. That keeps a worktree at
+`~/development/gotnull.github.io-wt/game-improver`, resets it to
+`origin/master` and runs `ghost/game_improver.py`, which:
+
+1. checks the published game and, if it fails, asks Codex to repair it or
+   puts back the newest version in history that passes;
+2. if nothing was kept in the last 12 hours, gives Codex the brief and the
+   ledger's record of past changes;
+3. reverts anything Codex changed outside `assets/game/`,
+   `_includes/game.html` and `_data/game.json`;
+4. runs `ghost/game_check.js`, gives Codex one more turn with the output if
+   it fails, then commits as Lester Knight Chaykin, pushes, and appends a
+   `kind: game` row to the ledger. A change that still fails is discarded.
+
+Codex runs sandboxed, and Chrome cannot start inside the sandbox, so the
+improver serves the check on 127.0.0.1 for the run. `node
+ghost/game_check.js` inside the sandbox forwards to it through
+`GAME_CHECK_URL`.
+
+`ghost/game_check.js` does not know what the game is. It checks what any
+working game page has to do: the page loads in headless Chrome (software
+WebGL) at 1100x800 and on a 390-pixel phone with no page error, console
+error, failed request or request to a host off the CDN list; the game area
+is not blank and moves on its own; keys, drags, touch and every button leave
+it drawing without errors; it is still moving after ten seconds alone; and
+`window.Game.selfTest()`, if the game defines one, reports no failures. It
+also holds `_data/game.json` to the keys `_layouts/game.html` renders. The
+layout and the page the checker builds have to stay in step.
+
+`.github/workflows/guard_game.yaml` runs the check twice a day in Actions
+and, if the published game fails, restores the newest passing version from
+history. It never calls a model.
 
 ```bash
-npm install --prefix ghost                    # once
-node ghost/pong_check.js                      # check the published game
-python3 ghost/pong_improver.py --dry-run      # one canned change, checked and recorded
+npm install --prefix ghost                         # once
+node ghost/game_check.js --shots build/qa/game     # check the game, keep screenshots
+ghost/run_game_improver.sh --no-push               # one real run, committed in the worktree only
+tail -f ~/Library/Logs/game-improver.log           # the scheduled runs
 ```
 
 ## The cover images
@@ -95,7 +121,7 @@ Inter for the interface. The repository holds only what is the site's own:
 | `scripts/`, `assets/daily_mission/` | a separate game's daily mission generator, see below |
 
 Pages at the root: `index.html`, `tags.html`, `feed.xml`, `404.html`,
-`search.json`, `aboutme.md`, `ledger.md`, `gallery.html`, `pong-game.html`.
+`search.json`, `aboutme.md`, `ledger.md`, `gallery.html`, `game.html` (and `pong-game.html`, a redirect).
 
 To regenerate the code colours after changing the rouge themes:
 

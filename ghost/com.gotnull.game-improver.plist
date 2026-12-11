@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The game improver on this Mac. Install:
+    cp ghost/com.gotnull.game-improver.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.gotnull.game-improver.plist
+  It tries four times a day; the improver itself keeps at most one change per
+  12 hours, so later tries only check the published game. A time missed while
+  the Mac sleeps runs once when it wakes.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.gotnull.game-improver</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-c</string>
+    <string>exec "$HOME/development/gotnull.github.io/ghost/run_game_improver.sh"</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>20</integer></dict>
+    <dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>20</integer></dict>
+    <dict><key>Hour</key><integer>17</integer><key>Minute</key><integer>20</integer></dict>
+    <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>20</integer></dict>
+  </array>
+  <key>StandardOutPath</key>
+  <string>/Users/fulvio/Library/Logs/game-improver.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/fulvio/Library/Logs/game-improver.log</string>
+  <key>ProcessType</key>
+  <string>Background</string>
+</dict>
+</plist>

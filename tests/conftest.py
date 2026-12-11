@@ -1,4 +1,5 @@
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -10,31 +11,16 @@ sys.path.insert(0, str(ROOT / "ghost"))
 
 @pytest.fixture
 def site(tmp_path, monkeypatch):
-    """A temporary copy of the parts of the site the programs read and write:
-    the posts, the ledger, the config, the prompts and the game. Both
-    modules are pointed at it so a test never touches the real tree."""
+    """A temporary copy of the parts of the site the writer reads and writes:
+    the posts, the ledger, the config and the prompts. The writer is pointed
+    at it so a test never touches the real tree."""
     import ghost_writer as gw
-    import pong_improver as pi
 
     shutil.copytree(ROOT / "_posts", tmp_path / "_posts")
     (tmp_path / "_data").mkdir()
     shutil.copy(ROOT / "_data" / "ledger.yml", tmp_path / "_data" / "ledger.yml")
     shutil.copy(ROOT / "_config.yml", tmp_path / "_config.yml")
     shutil.copytree(ROOT / "ghost" / "templates", tmp_path / "ghost" / "templates")
-    shutil.copy(ROOT / "ghost" / "pong_check.js", tmp_path / "ghost" / "pong_check.js")
-    shutil.copy(ROOT / "_data" / "pong_libs.yml", tmp_path / "_data" / "pong_libs.yml")
-    shutil.copy(ROOT / "_data" / "pong_library_catalog.yml", tmp_path / "_data" / "pong_library_catalog.yml")
-    if (ROOT / "ghost" / "node_modules").exists():
-        (tmp_path / "ghost" / "node_modules").symlink_to(ROOT / "ghost" / "node_modules")
-    (tmp_path / "assets" / "audio").mkdir(parents=True)
-    for f in (ROOT / "assets" / "audio").glob("*.mp3"):
-        shutil.copy(f, tmp_path / "assets" / "audio" / f.name)
-    (tmp_path / "assets" / "js").mkdir(parents=True)
-    (tmp_path / "assets" / "css").mkdir(parents=True)
-    (tmp_path / "_includes").mkdir()
-    shutil.copy(ROOT / "assets" / "js" / "pong.js", tmp_path / "assets" / "js" / "pong.js")
-    shutil.copy(ROOT / "assets" / "css" / "pong.css", tmp_path / "assets" / "css" / "pong.css")
-    shutil.copy(ROOT / "_includes" / "pong_game_content.html", tmp_path / "_includes" / "pong_game_content.html")
 
     monkeypatch.setattr(gw, "ROOT", tmp_path)
     monkeypatch.setattr(gw, "POSTS", tmp_path / "_posts")
@@ -43,14 +29,38 @@ def site(tmp_path, monkeypatch):
     monkeypatch.setattr(gw, "IMAGES_INDEX", tmp_path / "_data" / "images.yml")
     monkeypatch.setattr(gw, "TEMPLATES", tmp_path / "ghost" / "templates")
     monkeypatch.setattr(gw, "IMAGE_ACCESS", tmp_path / "ghost" / "image_access.json")
-
-    monkeypatch.setattr(pi, "ROOT", tmp_path)
-    monkeypatch.setattr(pi, "JS", tmp_path / "assets" / "js" / "pong.js")
-    monkeypatch.setattr(pi, "CSS", tmp_path / "assets" / "css" / "pong.css")
-    monkeypatch.setattr(pi, "HTML", tmp_path / "_includes" / "pong_game_content.html")
-    monkeypatch.setattr(pi, "LEDGER", tmp_path / "_data" / "ledger.yml")
-    monkeypatch.setattr(pi, "CHECK", tmp_path / "ghost" / "pong_check.js")
-    monkeypatch.setattr(pi, "LIBS", tmp_path / "_data" / "pong_libs.yml")
-    monkeypatch.setattr(pi, "CATALOG", tmp_path / "_data" / "pong_library_catalog.yml")
     monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+    return tmp_path
+
+
+def git_in(path, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=path,
+                   check=True, capture_output=True)
+
+
+@pytest.fixture
+def game(tmp_path, monkeypatch):
+    """A git repository holding a copy of the game, the ledger, the checker
+    and the brief, with the improver pointed at it."""
+    import game_improver as gi
+
+    for rel in ("assets/game", "assets/audio", "_includes/game.html", "_data/game.json", "_data/ledger.yml",
+                "ghost/game_check.js", "ghost/game_prompt.md", ".gitignore"):
+        src, dst = ROOT / rel, tmp_path / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(src, dst) if src.is_dir() else shutil.copy(src, dst)
+    git_in(tmp_path, "init", "-q", "-b", "master")
+    git_in(tmp_path, "add", "-A")
+    git_in(tmp_path, "commit", "-q", "-m", "the game as it is")
+    if (ROOT / "ghost" / "node_modules").exists():
+        (tmp_path / "ghost" / "node_modules").symlink_to(ROOT / "ghost" / "node_modules")
+
+    monkeypatch.setattr(gi, "ROOT", tmp_path)
+    monkeypatch.setattr(gi, "LEDGER", tmp_path / "_data" / "ledger.yml")
+    monkeypatch.setattr(gi, "META", tmp_path / "_data" / "game.json")
+    monkeypatch.setattr(gi, "CHECK", tmp_path / "ghost" / "game_check.js")
+    monkeypatch.setattr(gi, "PROMPT", tmp_path / "ghost" / "game_prompt.md")
+    monkeypatch.setattr(gi, "RUN_DIR", tmp_path / "build" / "qa" / "game")
+    for k in ("GITHUB_OUTPUT", "GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY", "GAME_CHECK_URL"):
+        monkeypatch.delenv(k, raising=False)
     return tmp_path

@@ -19,8 +19,9 @@ nav:
     url: /ledger/
   - title: Gallery
     url: /gallery/
-  - title: Pong
-    url: /pong-game/
+  - title: Game   # shown as _data/game.json's title
+    url: /game/
+    game: true
   - title: The person
     url: https://blog.gotnull.com
 
@@ -71,6 +72,8 @@ exclude:
   - ghost/
   - scripts/
   - tests/
+  - docs/
+  - build/
   - vendor/
 
 plugins:

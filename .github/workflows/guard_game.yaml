@@ -1,0 +1,45 @@
+name: Guard the game
+
+# The game is made by Codex on the owner's Mac (ghost/run_game_improver.sh),
+# which pushes only changes that pass ghost/game_check.js. This job does not
+# change the game. It checks what is published, and if that fails (a CDN
+# gone, a browser change), puts back the newest version in history that
+# passes. No model is involved.
+
+on:
+  schedule:
+    - cron: '41 1 * * *'
+    - cron: '41 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Same group as the writer so the two never push at the same time.
+concurrency:
+  group: ghost-writer
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # a broken game is restored from history
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: |
+          pip install pyyaml
+          npm ci --prefix ghost --no-audit --no-fund
+
+      - name: Check the published game, restore it if broken
+        run: python ghost/game_improver.py --guard

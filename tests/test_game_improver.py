@@ -1,0 +1,162 @@
+"""The game improver and its checker, run against a temporary git repository
+holding a copy of the game. Needs node and puppeteer-core for game_check.js."""
+import json
+import shutil
+import subprocess
+import sys
+
+import pytest
+import yaml
+
+import game_improver as gi
+from conftest import git_in
+
+pytestmark = pytest.mark.skipif(shutil.which("node") is None or not (gi.ROOT / "ghost" / "node_modules").exists(),
+                                reason="node and puppeteer-core (npm install --prefix ghost) are required")
+
+
+def run(monkeypatch, *args):
+    monkeypatch.setattr(sys, "argv", ["game_improver.py", "--no-push", *args])
+    return gi.main()
+
+
+def agent_doing(change):
+    """An Agent stand-in that calls change(root) and answers with a summary."""
+    class Fake:
+        calls = []
+
+        def __init__(self, service_url):
+            self.service_url = service_url
+
+        def run(self, prompt):
+            Fake.calls.append(prompt)
+            return change(gi.ROOT)
+    return Fake
+
+
+def head_message(root):
+    return subprocess.run(["git", "log", "-1", "--format=%an|%s"], cwd=root, capture_output=True, text=True).stdout.strip()
+
+
+def test_current_game_passes_its_check(game):
+    ok, output = gi.check()
+    assert ok, output
+
+
+def test_dry_run_keeps_a_passing_change_commits_it_and_records_it(game, monkeypatch):
+    before = len(yaml.safe_load(gi.LEDGER.read_text()))
+    assert run(monkeypatch, "--dry-run") == 0
+    ledger = yaml.safe_load(gi.LEDGER.read_text())
+    assert len(ledger) == before + 1
+    entry = ledger[-1]
+    assert (entry["kind"], entry["url"], entry["title"]) == ("game", "/game/", "Pong")
+    assert entry["after"] == "js +1 -0"
+    assert head_message(game) == "Lester Knight Chaykin|Pong, from the program"
+    assert gi.changed_paths() == []
+
+
+def test_a_change_that_fails_the_check_is_thrown_away(game, monkeypatch):
+    def breaks(root):
+        (root / "assets/game/main.js").write_text("var x = ;\n")
+        return "Broke it."
+    monkeypatch.setattr(gi, "Agent", agent_doing(breaks))
+    ledger_before = gi.LEDGER.read_text()
+    assert run(monkeypatch, "--force") == 0
+    assert gi.changed_paths() == []
+    assert gi.LEDGER.read_text() == ledger_before
+    assert len(gi.Agent.calls) == 2  # the second turn was told what failed
+    assert "rejected the game" in gi.Agent.calls[1]
+
+
+def test_changes_outside_the_game_are_reverted_and_the_game_change_kept(game, monkeypatch):
+    def wanders(root):
+        (root / "ghost/game_check.js").write_text("process.exit(0)\n")
+        (root / "stray.txt").write_text("hello\n")
+        (root / "_data/game.json").write_text(json.dumps({"title": "Drift", "module": False}) + "\n")
+        return "Renamed the game Drift."
+    monkeypatch.setattr(gi, "Agent", agent_doing(wanders))
+    assert run(monkeypatch, "--force") == 0
+    assert not (game / "stray.txt").exists()
+    assert (game / "ghost/game_check.js").read_text() != "process.exit(0)\n"
+    assert yaml.safe_load(gi.LEDGER.read_text())[-1]["title"] == "Drift"
+    assert head_message(game) == "Lester Knight Chaykin|Drift, from the program"
+
+
+def test_the_checker_rejects_an_em_dash_and_an_unknown_host(game):
+    html = game / "_includes/game.html"
+    html.write_text(html.read_text().replace("How to play", "How to play — now"))
+    (game / "_data/game.json").write_text(json.dumps({"title": "Pong", "scripts": ["https://evil.example/x.js"]}))
+    ok, output = gi.check()
+    assert not ok
+    assert "em dash" in output and "evil.example is not an allowed host" in output
+
+
+def test_a_blank_game_is_rejected(game):
+    (game / "assets/game/main.js").write_text("window.x = 1;\n")
+    (game / "_includes/game.html").write_text('<div style="width:600px;height:300px"></div>\n')
+    ok, output = gi.check()
+    assert not ok and "blank" in output
+
+
+def test_a_broken_game_is_repaired_by_the_agent(game, monkeypatch):
+    good = (game / "assets/game/main.js").read_text()
+    (game / "assets/game/main.js").write_text("this is not javascript (\n")
+    git_in(game, "commit", "-qam", "a game that does not work")
+
+    def fixes(root):
+        (root / "assets/game/main.js").write_text(good)
+        return "Put the script back together."
+    monkeypatch.setattr(gi, "Agent", agent_doing(fixes))
+    assert run(monkeypatch) == 0
+    assert (game / "assets/game/main.js").read_text() == good
+    assert "This run is a repair" in gi.Agent.calls[0]
+    assert yaml.safe_load(gi.LEDGER.read_text())[-1]["note"] == "Put the script back together."
+
+
+def test_a_broken_game_the_agent_cannot_fix_is_restored_from_history(game, monkeypatch):
+    good = (game / "assets/game/main.js").read_text()
+    (game / "assets/game/main.js").write_text("this is not javascript (\n")
+    git_in(game, "commit", "-qam", "a game that does not work")
+    monkeypatch.setattr(gi, "Agent", agent_doing(lambda root: None))
+    assert run(monkeypatch) == 0
+    assert (game / "assets/game/main.js").read_text() == good
+    assert "went back to the version from" in yaml.safe_load(gi.LEDGER.read_text())[-1]["note"]
+
+
+def test_the_guard_restores_an_old_layout_version_without_asking_a_model(game, monkeypatch):
+    # History holds only the game as it was before the move to assets/game.
+    git_in(game, "mv", "assets/game/main.js", "pong.js")
+    for old, new in gi.OLD_PATHS.items():
+        (game / old).parent.mkdir(parents=True, exist_ok=True)
+        if new == "assets/game/main.js":
+            git_in(game, "mv", "pong.js", old)
+        else:
+            git_in(game, "mv", new, old)
+    git_in(game, "rm", "-q", "_data/game.json")
+    (game / "_data/pong_libs.yml").write_text("libs: []\n")
+    git_in(game, "add", "-A")
+    git_in(game, "commit", "-qm", "the old layout")
+    (game / "assets/game").mkdir(parents=True, exist_ok=True)
+    (game / "assets/game/main.js").write_text("this is not javascript (\n")
+    (game / "_includes/game.html").write_text("<p>broken</p>\n")
+    (game / "_data/game.json").write_text(json.dumps({"title": "Broken"}) + "\n")
+    git_in(game, "add", "-A")
+    git_in(game, "commit", "-qm", "the new layout, broken")
+
+    monkeypatch.setattr(gi, "Agent", None)  # the guard must never reach for one
+    assert run(monkeypatch, "--guard") == 0
+    assert "Pong" in (game / "assets/game/main.js").read_text()
+    assert json.loads((game / "_data/game.json").read_text())["title"] == "Pong"
+
+
+def test_a_broken_game_nothing_can_fix_fails_loudly_and_is_left_alone(game, monkeypatch):
+    (game / "assets/game/main.js").write_text("this is not javascript (\n")
+    git_in(game, "commit", "-qam", "the only version, broken")
+    monkeypatch.setattr(gi, "HISTORY_DEPTH", 1)
+    assert run(monkeypatch, "--guard") == 1
+    assert (game / "assets/game/main.js").read_text() == "this is not javascript (\n"
+
+
+def test_an_unclean_checkout_is_refused(game, monkeypatch):
+    (game / "assets/game/main.js").write_text("// edited by a person\n", encoding="utf-8")
+    assert run(monkeypatch, "--dry-run") == 1

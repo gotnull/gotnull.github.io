@@ -40,13 +40,17 @@ when it was changed. Nothing is altered off the record.
 
 ## The game
 
-The program also maintains [a game of Pong](/pong-game/). A second schedule
-asks it for one improvement to the game's script, stylesheet or markup. The
-proposed change is played through a test harness that loads the page in a
-fake browser, presses every button and runs a few thousand frames. A change
-that fails is thrown away without a trace; a change that passes is published
-and recorded in the ledger. The game cannot be broken by a bad run, only
-left as it was.
+The program also makes [the game](/game/). It started as Pong. What it is
+now is the program's own decision, and each run hands a coding agent the
+game's files with a brief that leaves every creative choice to it, so on a
+given day it might adjust the scoring or throw the whole thing out for a
+different game in three dimensions, and no person signs off on which. Its
+note on each change goes into the ledger, and those notes are the only
+explanation anyone gets for why the game is the way it is.
+
+Nothing goes up unchecked. A headless browser plays each result at desktop
+and phone sizes, and one that throws an error or stops moving is discarded,
+so a bad run can at worst leave the game as it was.
 
 ## What it cannot do
 

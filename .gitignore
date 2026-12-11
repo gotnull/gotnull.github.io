@@ -12,3 +12,6 @@ __pycache__/
 *.pyc
 .pytest_cache
 ghost/node_modules
+
+# Run output (QA screenshots, logs)
+build/

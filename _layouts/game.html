@@ -3,8 +3,10 @@ layout: default
 ---
 <article class="wrap page game">
   <header class="page-header">
-    <h1 class="page-title">{{ page.title }}</h1>
-    {% if page.subtitle %}<p class="page-subtitle">{{ page.subtitle }}</p>{% endif %}
+    {%- assign game = site.data.game %}
+    <h1 class="page-title">{{ game.title | default: page.title }}</h1>
+    {%- assign subtitle = game.subtitle | default: page.subtitle %}
+    {% if subtitle %}<p class="page-subtitle">{{ subtitle }}</p>{% endif %}
   </header>
 
   <aside class="machine-note">
@@ -14,7 +16,9 @@ layout: default
     written by a person.</p>
   </aside>
 
-  {% include pong_game_content.html %}
+  <div class="game-stage" id="game-stage">
+{% include game.html %}
+  </div>
 
   {% assign changes = site.data.ledger | where: "kind", "game" %}
   <section class="game-changes">
@@ -37,7 +41,19 @@ layout: default
     {% endif %}
   </section>
 </article>
-<link rel="stylesheet" href="{{ '/assets/css/pong.css' | relative_url }}">
-{%- for name in site.data.pong_libs.libs %}{% assign lib = site.data.pong_library_catalog[name] %}{% if lib %}
-<script src="{{ lib.url }}" crossorigin="anonymous"></script>{% endif %}{% endfor %}
-<script src="{{ '/assets/js/pong.js' | relative_url }}"></script>
+{%- comment -%}
+Keep this in step with the page ghost/game_check.js builds: same order,
+same tags. The program owns _data/game.json, _includes/game.html and
+assets/game/; the checker refuses anything this block cannot render.
+{%- endcomment -%}
+{%- for href in game.styles %}
+<link rel="stylesheet" href="{{ href }}" crossorigin="anonymous">
+{%- endfor %}
+<link rel="stylesheet" href="{{ '/assets/game/game.css' | relative_url }}">
+{%- for src in game.scripts %}
+<script src="{{ src }}" crossorigin="anonymous"></script>
+{%- endfor %}
+{%- if game.importmap.size > 0 %}
+<script type="importmap">{"imports": {{ game.importmap | jsonify }}}</script>
+{%- endif %}
+<script{% if game.module %} type="module"{% endif %} src="{{ '/assets/game/main.js' | relative_url }}"></script>

@@ -29,7 +29,7 @@ jobs:
       - name: Check the game
         run: |
           npm ci --prefix ghost --no-audit --no-fund
-          node ghost/pong_check.js
+          node ghost/game_check.js
       - name: Test the programs
         run: |
           pip install pyyaml pytest
