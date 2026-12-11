@@ -13,7 +13,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: .ruby-version
+          # Newer runner images carry only the latest patch of each series,
+          # so CI takes any 3.3; .ruby-version still pins local builds.
+          ruby-version: '3.3'
           bundler-cache: true
       - uses: actions/setup-node@v5
         with:

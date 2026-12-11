@@ -13,7 +13,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 REPO="$HOME/development/gotnull.github.io"
 WT="$HOME/development/gotnull.github.io-wt/game-improver"
 
-echo "== $(date '+%-d %B %Y %-I:%M%p') game improver"
+echo "== $(date '+%-d %B %Y %-I:%M%p' | sed 's/AM$/am/;s/PM$/pm/') game improver"
 
 git -C "$REPO" fetch -q origin master
 if [ ! -d "$WT" ]; then
