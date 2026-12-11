@@ -45,13 +45,14 @@ def test_current_game_passes_its_check(game):
 
 def test_dry_run_keeps_a_passing_change_commits_it_and_records_it(game, monkeypatch):
     before = len(yaml.safe_load(gi.LEDGER.read_text()))
+    name = json.loads(gi.META.read_text())["title"]
     assert run(monkeypatch, "--dry-run") == 0
     ledger = yaml.safe_load(gi.LEDGER.read_text())
     assert len(ledger) == before + 1
     entry = ledger[-1]
-    assert (entry["kind"], entry["url"], entry["title"]) == ("game", "/game/", "Pong")
+    assert (entry["kind"], entry["url"], entry["title"]) == ("game", "/game/", name)
     assert entry["after"] == "js +1 -0"
-    assert head_message(game) == "Lester Knight Chaykin|Pong, from the program"
+    assert head_message(game) == f"Lester Knight Chaykin|{name}, from the program"
     assert gi.changed_paths() == []
 
 
@@ -84,8 +85,8 @@ def test_changes_outside_the_game_are_reverted_and_the_game_change_kept(game, mo
 
 def test_the_checker_rejects_an_em_dash_and_an_unknown_host(game):
     html = game / "_includes/game.html"
-    html.write_text(html.read_text().replace("How to play", "How to play — now"))
-    (game / "_data/game.json").write_text(json.dumps({"title": "Pong", "scripts": ["https://evil.example/x.js"]}))
+    html.write_text(html.read_text() + "<p>Ready \u2014 go</p>\n")
+    (game / "_data/game.json").write_text(json.dumps({"title": "Any", "scripts": ["https://evil.example/x.js"]}))
     ok, output = gi.check()
     assert not ok
     assert "em dash" in output and "evil.example is not an allowed host" in output
@@ -125,6 +126,7 @@ def test_a_broken_game_the_agent_cannot_fix_is_restored_from_history(game, monke
 
 def test_the_guard_restores_an_old_layout_version_without_asking_a_model(game, monkeypatch):
     # History holds only the game as it was before the move to assets/game.
+    good = (game / "assets/game/main.js").read_text()
     git_in(game, "mv", "assets/game/main.js", "pong.js")
     for old, new in gi.OLD_PATHS.items():
         (game / old).parent.mkdir(parents=True, exist_ok=True)
@@ -145,7 +147,8 @@ def test_the_guard_restores_an_old_layout_version_without_asking_a_model(game, m
 
     monkeypatch.setattr(gi, "Agent", None)  # the guard must never reach for one
     assert run(monkeypatch, "--guard") == 0
-    assert "Pong" in (game / "assets/game/main.js").read_text()
+    assert (game / "assets/game/main.js").read_text() == good
+    # Old-layout versions were all Pong, and come back under that name.
     assert json.loads((game / "_data/game.json").read_text())["title"] == "Pong"
 
 
