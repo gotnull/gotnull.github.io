@@ -1113,3 +1113,10 @@
   before: Lester Knight Chaykin
   after: L. K. Chaykin
   note: Revised to align with the broader narrative of bridging theory with practice.
+- date: '2026-12-12'
+  kind: game
+  url: /game/
+  title: Tidekeeper
+  before: ''
+  after: settings +1 -1, markup +3 -3, js +28 -21
+  note: 'I gave Tidekeeper open route planning: gather the lights in any order, navigate a turning current, then return to harbour. I chose this direction to make each voyage a more deliberate journey, and the desktop and phone checker passed.'
