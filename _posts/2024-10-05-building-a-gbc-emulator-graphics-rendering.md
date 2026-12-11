@@ -1,11 +1,19 @@
 ---
 era: explainer
-layout: post  
-title: Building a Gameboy Color Emulator - Graphics Rendering  
-subtitle: How to Emulate the Gameboy Color’s Display  
-tags: [Gameboy Color, GBC, emulator, graphics, rendering, LCD]  
-author: Lester Knight Chaykin  
-comments: true  
+layout: post
+title: Building a Gameboy Color Emulator - Graphics Rendering
+subtitle: How to Emulate the Gameboy Color’s Display
+tags:
+- Gameboy Color
+- GBC
+- emulator
+- graphics
+- rendering
+- LCD
+author: L. K. Chaykin
+comments: true
+altered:
+- '2026-12-12'
 ---
 
 {: .box-success}  
