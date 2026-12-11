@@ -1,31 +1,9 @@
-<div id="gameContainer">
-  <canvas id="pongCanvas" width="800" height="400" tabindex="0" aria-label="Pong"></canvas>
-
-  <div id="controls">
-    <button id="startGame" type="button">Player vs AI</button>
-    <button id="startAI" type="button">AI vs AI</button>
-    <button id="startMultiplayer" type="button">Multiplayer</button>
-    <button id="pauseGame" type="button">Pause</button>
-    <button id="toggleSound" type="button">Sound: Off</button>
-    <button id="fullscreenButton" type="button">Fullscreen</button>
+<div class="tide-game">
+  <div class="tide-topline"><span>THE NIGHT SHIFT <b> / 01</b></span><span>LOW TIDE STATION</span></div>
+  <canvas id="tideCanvas" width="900" height="560" tabindex="0" aria-label="Tidekeeper game. Steer with arrow keys or drag on the water to collect lights and avoid rocks."></canvas>
+  <div class="tide-bottom">
+    <div class="tide-instructions"><strong>Bring the lights home.</strong> Collect 8 lights before time runs out. Avoid the rocks.</div>
+    <div class="tide-actions"><span>Arrow keys or drag to steer</span><button id="restartTide" type="button">Restart</button></div>
   </div>
-
-  <div id="gameInfo">
-    <span id="gameModeDisplay">Mode: AI vs AI</span>
-  </div>
-
-  <div id="speedControls">
-    <button id="decreaseSpeed" type="button">Slower</button>
-    <span id="speedDisplay">Speed: 1.0x</span>
-    <button id="increaseSpeed" type="button">Faster</button>
-  </div>
-
-  <div id="instructions">
-    <h3>How to play</h3>
-    <p><strong>Player vs AI:</strong> arrow keys move the right paddle.</p>
-    <p><strong>Multiplayer:</strong> W and S move the left paddle, arrow keys move the right one.</p>
-    <p><strong>Touch:</strong> drag on your half of the board.</p>
-    <p>First to 5 points wins. Space restarts after a win, P pauses.</p>
-    <p><strong>Gravity Mode:</strong> The ball is affected by gravity, making it fall over time.</p>
-  </div>
+  <div id="tideStatus" class="tide-sr" aria-live="polite"></div>
 </div>

@@ -1,111 +1,13 @@
-/* The game. Colours come from the site's variables in site.css. */
-
-#gameContainer {
-  margin: 1.2rem 0 0;
-  text-align: center;
-}
-
-#pongCanvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2 / 1;
-  margin: 0 auto 0.9rem;
-  background: #0b0d14;
-  border-top: 10px solid #000;
-  border-bottom: 10px solid #000;
-  box-shadow: 0 0 0 1px var(--line-strong, #263060);
-  touch-action: none;
-  outline: none;
-}
-
-#pongCanvas:focus-visible {
-  outline: 2px solid var(--accent, #94f3ff);
-  outline-offset: 2px;
-}
-
-#pongCanvas:fullscreen {
-  border: none;
-  box-shadow: none;
-  background: #000;
-}
-
-#controls,
-#speedControls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  margin: 0.7rem 0;
-}
-
-#controls button,
-#speedControls button {
-  font-family: var(--font-ui, system-ui, sans-serif);
-  font-size: 0.92rem;
-  font-weight: 600;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid var(--text, #dfe6f5);
-  background: transparent;
-  color: var(--text, #dfe6f5);
-  cursor: pointer;
-}
-
-#controls button:hover,
-#speedControls button:hover {
-  background: var(--bg-raised, #0d1328);
-  border-color: var(--accent, #94f3ff);
-  color: var(--accent, #94f3ff);
-}
-
-#controls button:focus-visible,
-#speedControls button:focus-visible {
-  outline: 2px solid var(--accent, #94f3ff);
-  outline-offset: 2px;
-}
-
-#controls button.active {
-  background: var(--text, #dfe6f5);
-  border-color: var(--text, #dfe6f5);
-  color: var(--bg, #070b18);
-}
-
-#gameInfo,
-#speedDisplay {
-  font-family: var(--font-ui, system-ui, sans-serif);
-  font-size: 0.9rem;
-  color: var(--text-muted, #9fb0cf);
-}
-
-#speedDisplay {
-  min-width: 7em;
-}
-
-#instructions {
-  margin: 1.4rem 0 0;
-  padding: 0.8rem 0 0;
-  border-top: 1px solid var(--line-strong, #263060);
-  text-align: left;
-  font-family: var(--font-ui, system-ui, sans-serif);
-  font-size: 0.95rem;
-  color: var(--text-muted, #9fb0cf);
-}
-
-#instructions h3 {
-  margin: 0 0 0.4rem;
-  font-family: var(--font-display, "Arial Narrow", sans-serif);
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--text, #dfe6f5);
-}
-
-#instructions p {
-  margin: 0.25rem 0;
-  line-height: 1.5;
-}
-
-#instructions strong {
-  color: var(--text, #dfe6f5);
-  font-weight: 700;
-}
+.tide-game { margin: 1.2rem 0; color: #e8e3ce; font-family: system-ui, sans-serif; }
+.tide-topline { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 1rem; background: #d8d2b9; color: #283d3b; font-size: .67rem; font-weight: 800; letter-spacing: .14em; }
+.tide-topline b { color: #a9694d; }
+#tideCanvas { display: block; width: 100%; height: auto; aspect-ratio: 900 / 560; background: #102d34; touch-action: none; outline: none; }
+#tideCanvas:focus-visible { outline: 3px solid #f5c980; outline-offset: 2px; }
+.tide-bottom { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1rem; background: #203e40; }
+.tide-instructions { max-width: 30rem; color: #c4d0c2; font-size: .85rem; line-height: 1.5; }
+.tide-instructions strong { display: block; color: #f3ead0; font-size: 1rem; }
+.tide-actions { display: flex; align-items: center; gap: .9rem; color: #b9c9bd; font-size: .75rem; white-space: nowrap; }
+.tide-actions button { border: 1px solid #a4bab0; background: transparent; color: #f3ead0; padding: .55rem .8rem; font: inherit; font-weight: 700; cursor: pointer; }
+.tide-actions button:hover, .tide-actions button:focus-visible { background: #e6d6ab; color: #203e40; }
+.tide-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 600px) { .tide-topline { font-size: .55rem; padding: .7rem; } .tide-bottom { align-items: flex-start; flex-direction: column; gap: .7rem; padding: .8rem; } .tide-actions { width: 100%; justify-content: space-between; } }

@@ -1099,3 +1099,10 @@
   before: ''
   after: js +15 -10
   note: I added a new 'Curve Ball Mode' where the ball's trajectory curves based on its speed, creating a unique challenge for players to adapt their strategies. This introduces an element of unpredictability and excitement to the game.
+- date: '2026-12-11'
+  kind: game
+  url: /game/
+  title: Tidekeeper
+  before: ''
+  after: settings +2 -2, markup +8 -30, css +13 -111, js +63 -838
+  note: I replaced Pong with Tidekeeper, a quiet arcade voyage about gathering eight lights while steering around rocks before the tide turns. I chose a focused, atmospheric challenge with keyboard and touch controls; the checker passed on desktop and phone.
