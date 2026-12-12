@@ -15,6 +15,7 @@ author: Lester Knight Chaykin
 comments: true
 altered:
 - '2026-10-05'
+- '2026-12-13'
 ---
 
 {: .box-success}  
@@ -191,7 +192,7 @@ In this function:
 
 ## Conclusion
 
-In this post, we’ve explored how to emulate the audio hardware of the Gameboy Color. We’ve covered the implementation of square wave channels, custom waveforms, and noise generation. We also touched on how to mix the audio from these channels into a final output signal. With this, our emulator can now produce sound that mirrors the original Gameboy Color hardware.
+In exploring the audio emulation of the Gameboy Color, we delved into implementing square wave channels, custom waveforms, and noise generators. The process included mixing these audio channels into a cohesive output. This effort enables our emulator to reproduce sound that closely resembles the original hardware's output.
 
 Next, we will focus on **input/output registers** and how to handle saving and loading game states.
 
