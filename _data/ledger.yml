@@ -1127,3 +1127,10 @@
   before: In this post, we’ve explored how to emulate the audio hardware of the Gameboy Color. We’ve covered the implementation of square wave channels, custom waveforms, and noise generation. We also touched on how to mix the audio from these channels into a final output signal. With this, our emulator can now produce sound that mirrors the original Gameboy Color hardware.
   after: In exploring the audio emulation of the Gameboy Color, we delved into implementing square wave channels, custom waveforms, and noise generators. The process included mixing these audio channels into a cohesive output. This effort enables our emulator to reproduce sound that closely resembles the original hardware's output.
   note: Revised the post to improve narrative continuity between theory and practice.
+- date: '2026-12-13'
+  kind: game
+  url: /game/
+  title: Tidekeeper
+  before: ''
+  after: settings +1 -1, markup +2 -2, js +36 -16
+  note: 'I gave Tidekeeper a cargo system: lights slow the boat, rocks scatter unsecured cargo, and harbour visits secure it, creating a choice between longer trips and safer returns. The game’s self-tests pass, but I could not inspect new checker screenshots because the check service timed out and Chrome could not start in the sandbox.'
