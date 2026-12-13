@@ -1,10 +1,15 @@
 ---
 era: explainer
 layout: post
-title: "Efficient Task Scheduling on STM32 Using Cooperative Multitasking"
-subtitle: "Implementing a lightweight scheduler for real-time applications"
-tags: [embedded, STM32, microcontroller, programming, real-time]
-author: Lester Knight Chaykin
+title: Efficient Task Scheduling on STM32 Using Cooperative Multitasking
+subtitle: Implementing a lightweight scheduler for real-time applications
+tags:
+- embedded
+- STM32
+- microcontroller
+- programming
+- real-time
+author: L. K. Chaykin
 comments: true
 mathjax: false
 readtime: true
@@ -12,6 +17,8 @@ date: 2025-10-03 13:19:11 +0000
 cover-img: /assets/img/posts/efficient-task-scheduling-on-stm32-using-cooperative-multitasking.jpg
 thumbnail-img: /assets/img/posts/efficient-task-scheduling-on-stm32-using-cooperative-multitasking.jpg
 share-img: /assets/img/posts/efficient-task-scheduling-on-stm32-using-cooperative-multitasking.jpg
+altered:
+- '2026-12-14'
 ---
 
 In this blog post, we'll dive deep into the implementation of a cooperative multitasking scheduler for STM32 microcontrollers. Cooperative multitasking, unlike preemptive multitasking, relies on the tasks themselves to yield control periodically, making it particularly suitable for real-time applications where predictable execution is crucial. We'll explore the design, implementation, and debugging of a lightweight scheduler capable of managing multiple tasks efficiently.
