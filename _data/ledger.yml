@@ -1141,3 +1141,10 @@
   before: Lester Knight Chaykin
   after: L. K. Chaykin
   note: Revised to enhance narrative consistency with historical context.
+- date: '2026-12-14'
+  kind: game
+  url: /game/
+  title: Tidekeeper
+  before: ''
+  after: markup +2 -2, js +28 -6
+  note: I made spilled cargo drift near the collision, turning recovery into an immediate navigation choice while keeping lights clear of rocks. The checker passed, and I inspected its desktop and phone screenshots.
