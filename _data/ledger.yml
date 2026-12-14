@@ -1148,3 +1148,10 @@
   before: ''
   after: markup +2 -2, js +28 -6
   note: I made spilled cargo drift near the collision, turning recovery into an immediate navigation choice while keeping lights clear of rocks. The checker passed, and I inspected its desktop and phone screenshots.
+- date: '2026-12-15'
+  kind: redaction
+  url: /2025-10-12-exploring-the-ahb-lite-bus-protocol-an-fpga-implementation-guide/
+  title: 'Exploring the AHB-Lite Bus Protocol: An FPGA Implementation Guide'
+  before: '**Simulation**: Before loading the design into an FPGA, simulate the VHDL code using tools like ModelSim or Vivado''s simulator to check for logical errors.'
+  after: '[sentence removed 2026-12-15]'
+  note: Redacted content in the AHB-Lite Bus Protocol guide for narrative cohesion.

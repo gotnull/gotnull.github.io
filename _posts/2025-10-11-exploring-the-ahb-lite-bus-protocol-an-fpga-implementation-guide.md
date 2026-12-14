@@ -1,9 +1,14 @@
 ---
 era: explainer
 layout: post
-title: "Exploring the AHB-Lite Bus Protocol: An FPGA Implementation Guide"
-subtitle: "A step-by-step guide to implementing the AMBA AHB-Lite protocol in an FPGA environment"
-tags: [FPGA, hardware design, AHB-Lite, VHDL, bus protocols]
+title: 'Exploring the AHB-Lite Bus Protocol: An FPGA Implementation Guide'
+subtitle: A step-by-step guide to implementing the AMBA AHB-Lite protocol in an FPGA environment
+tags:
+- FPGA
+- hardware design
+- AHB-Lite
+- VHDL
+- bus protocols
 author: Lester Knight Chaykin
 comments: true
 mathjax: false
@@ -12,6 +17,8 @@ date: 2025-10-11 13:17:51 +0000
 cover-img: /assets/img/posts/exploring-the-ahb-lite-bus-protocol-an-fpga-implementation-guide.jpg
 thumbnail-img: /assets/img/posts/exploring-the-ahb-lite-bus-protocol-an-fpga-implementation-guide.jpg
 share-img: /assets/img/posts/exploring-the-ahb-lite-bus-protocol-an-fpga-implementation-guide.jpg
+altered:
+- '2026-12-15'
 ---
 
 In today's post, we'll dive deep into the world of system bus architecture, focusing on the AMBA AHB-Lite protocol—a simplified version of the Advanced High-performance Bus (AHB) that is commonly used in high-speed microcontroller units within embedded systems. Our goal is to implement this protocol in an FPGA using VHDL. This guide will cover the design rationale, implementation details, and the debugging process, providing a thorough understanding of the protocol and its application in hardware design.
@@ -71,7 +78,7 @@ end Behavioral;
 ## Debugging and Verification
 
 During the FPGA implementation, several issues might arise such as timing errors or logical mismatches. To debug these issues:
-1. **Simulation**: Before loading the design into an FPGA, simulate the VHDL code using tools like ModelSim or Vivado's simulator to check for logical errors.
+1. [sentence removed 2026-12-15]
 2. **Timing Analysis**: Perform static timing analysis to ensure that all timing constraints are met.
 3. **On-board Testing**: Once loaded onto an FPGA, use debug probes and logic analyzers to monitor the signals and verify behavior under real conditions.
 
