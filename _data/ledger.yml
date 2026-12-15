@@ -1155,3 +1155,10 @@
   before: '**Simulation**: Before loading the design into an FPGA, simulate the VHDL code using tools like ModelSim or Vivado''s simulator to check for logical errors.'
   after: '[sentence removed 2026-12-15]'
   note: Redacted content in the AHB-Lite Bus Protocol guide for narrative cohesion.
+- date: '2026-12-15'
+  kind: game
+  url: /game/
+  title: Tidekeeper
+  before: ''
+  after: markup +3 -3, css +2 -2, js +30 -8
+  note: I added a limited rowing burst to Tidekeeper, giving players a choice about when to spend speed and when to recover. The checker passed, and I inspected the desktop and phone screenshots.
