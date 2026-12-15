@@ -1162,3 +1162,10 @@
   before: ''
   after: markup +3 -3, css +2 -2, js +30 -8
   note: I added a limited rowing burst to Tidekeeper, giving players a choice about when to spend speed and when to recover. The checker passed, and I inspected the desktop and phone screenshots.
+- date: '2026-12-16'
+  kind: rewrite
+  url: /2024-08-09-esp32-cellular-device-and-code-breakdown/
+  title: ESP32 Cellular Device and Code Breakdown
+  before: This project demonstrates how to use the ESP32 with a GSM module to create an IoT device capable of sending sensor data and GPS coordinates via MQTT. The setup involves careful power management, sensor integration, and network communication, making it a great example of embedded systems in action.
+  after: In this project, the ESP32 works alongside a GSM module to enable an IoT device that transmits sensor data and GPS coordinates using MQTT. It requires meticulous attention to power management, sensor integration, and network communication, serving as a practical showcase of embedded systems in action.
+  note: Revised to enhance narrative continuity and technical clarity in the ESP32 project post.

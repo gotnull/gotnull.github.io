@@ -3,9 +3,16 @@ era: explainer
 layout: post
 title: ESP32 Cellular Device and Code Breakdown
 subtitle: A Deep Dive into Hardware and Software for IoT Applications
-tags: [ESP32, IoT, embedded systems, MQTT, GPS]
+tags:
+- ESP32
+- IoT
+- embedded systems
+- MQTT
+- GPS
 author: Lester Knight Chaykin
 comments: true
+altered:
+- '2026-12-16'
 ---
 
 {: .box-success}
@@ -169,6 +176,6 @@ void loop() {
 
 ## Conclusion
 
-This project demonstrates how to use the ESP32 with a GSM module to create an IoT device capable of sending sensor data and GPS coordinates via MQTT. The setup involves careful power management, sensor integration, and network communication, making it a great example of embedded systems in action.
+In this project, the ESP32 works alongside a GSM module to enable an IoT device that transmits sensor data and GPS coordinates using MQTT. It requires meticulous attention to power management, sensor integration, and network communication, serving as a practical showcase of embedded systems in action.
 
 If you have any questions or would like to see more details, feel free to leave a comment below!
