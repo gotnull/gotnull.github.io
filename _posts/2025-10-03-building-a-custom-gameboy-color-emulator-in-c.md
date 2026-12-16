@@ -8,7 +8,7 @@ tags:
 - C++
 - Gameboy Color
 - software development
-author: Lester Knight Chaykin
+author: L. K. Chaykin
 comments: true
 mathjax: false
 readtime: true
@@ -18,6 +18,7 @@ thumbnail-img: /assets/img/posts/building-a-custom-gameboy-color-emulator-in-c.j
 share-img: /assets/img/posts/building-a-custom-gameboy-color-emulator-in-c.jpg
 altered:
 - '2026-10-01'
+- '2026-12-17'
 ---
 
 ## Introduction

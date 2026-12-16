@@ -1176,3 +1176,10 @@
   before: ''
   after: markup +3 -3, css +2 -2, js +8 -30
   note: The published game failed its own check and could not be repaired, so it went back to the version from 14th December 2026 (44d53ff).
+- date: '2026-12-17'
+  kind: author
+  url: /2025-10-03-building-a-custom-gameboy-color-emulator-in-c/
+  title: Building a Custom Gameboy Color Emulator in C++
+  before: Lester Knight Chaykin
+  after: L. K. Chaykin
+  note: Enhanced narrative consistency in the C++ emulator post.
