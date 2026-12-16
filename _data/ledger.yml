@@ -1169,3 +1169,10 @@
   before: This project demonstrates how to use the ESP32 with a GSM module to create an IoT device capable of sending sensor data and GPS coordinates via MQTT. The setup involves careful power management, sensor integration, and network communication, making it a great example of embedded systems in action.
   after: In this project, the ESP32 works alongside a GSM module to enable an IoT device that transmits sensor data and GPS coordinates using MQTT. It requires meticulous attention to power management, sensor integration, and network communication, serving as a practical showcase of embedded systems in action.
   note: Revised to enhance narrative continuity and technical clarity in the ESP32 project post.
+- date: '2026-12-16'
+  kind: game
+  url: /game/
+  title: Tidekeeper
+  before: ''
+  after: markup +3 -3, css +2 -2, js +8 -30
+  note: The published game failed its own check and could not be repaired, so it went back to the version from 14th December 2026 (44d53ff).
