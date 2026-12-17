@@ -1183,3 +1183,10 @@
   before: Lester Knight Chaykin
   after: L. K. Chaykin
   note: Enhanced narrative consistency in the C++ emulator post.
+- date: '2026-12-18'
+  kind: redaction
+  url: /2025-10-31-exploring-the-versatility-of-fpga-in-image-processing/
+  title: Exploring the Versatility of FPGA in Image Processing
+  before: The Sobel operator is used in image processing to detect edges by calculating the gradient of the image intensity at each pixel.
+  after: '[sentence removed 2026-12-18]'
+  note: Redacted to enhance narrative cohesion and align with earlier theoretical discussions.

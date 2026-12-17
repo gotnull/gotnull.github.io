@@ -1,9 +1,14 @@
 ---
 era: explainer
 layout: post
-title: "Exploring the Versatility of FPGA in Image Processing"
-subtitle: "Implementing a Sobel Edge Detection Algorithm on an FPGA"
-tags: [FPGA, VHDL, image processing, edge detection, hardware design]
+title: Exploring the Versatility of FPGA in Image Processing
+subtitle: Implementing a Sobel Edge Detection Algorithm on an FPGA
+tags:
+- FPGA
+- VHDL
+- image processing
+- edge detection
+- hardware design
 author: Lester Knight Chaykin
 comments: true
 mathjax: false
@@ -12,6 +17,8 @@ date: 2025-10-30 13:22:40 +0000
 cover-img: /assets/img/posts/exploring-the-versatility-of-fpga-in-image-processing.jpg
 thumbnail-img: /assets/img/posts/exploring-the-versatility-of-fpga-in-image-processing.jpg
 share-img: /assets/img/posts/exploring-the-versatility-of-fpga-in-image-processing.jpg
+altered:
+- '2026-12-18'
 ---
 
 ## Introduction
@@ -24,7 +31,7 @@ FPGAs excel in image processing due to their parallel processing capabilities an
 
 ## Sobel Edge Detection Algorithm
 
-The Sobel operator is used in image processing to detect edges by calculating the gradient of the image intensity at each pixel. It uses two 3x3 kernels which are convolved with the original image to calculate approximations of the derivatives.
+[sentence removed 2026-12-18] It uses two 3x3 kernels which are convolved with the original image to calculate approximations of the derivatives.
 
 ### Sobel Operator Kernels
 
