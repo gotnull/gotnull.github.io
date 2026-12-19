@@ -1190,3 +1190,10 @@
   before: The Sobel operator is used in image processing to detect edges by calculating the gradient of the image intensity at each pixel.
   after: '[sentence removed 2026-12-18]'
   note: Redacted to enhance narrative cohesion and align with earlier theoretical discussions.
+- date: '2026-12-20'
+  kind: game
+  url: /game/
+  title: Tidekeeper
+  before: ''
+  after: settings +1 -1, markup +2 -2, js +29 -7
+  note: I gave Tidekeeper three opposing tidal lanes that ease and reverse, making route planning and cargo recovery more dependent on the water. The checker passed, and I inspected the desktop and phone screenshots.

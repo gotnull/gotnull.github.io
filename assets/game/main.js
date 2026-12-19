@@ -27,11 +27,17 @@
     s.cargo=[]; s.inv = 1.8; if (s.hits >= 3) s.end = 'lost';
   }
   function finishAtHarbour(s) { if (distance(s.boat, harbour) < harbour.r && s.cargo.length) { s.banked += s.cargo.length; s.cargo = []; if (s.banked === goal) s.end = 'win'; return true; } return false; }
-  function current(time) { const a = (duration-time)*Math.PI/30; return {x:Math.cos(a)*21,y:Math.sin(a)*21}; }
+  // Adjacent lanes pull in opposite directions, easing through slack water before reversing.
+  function current(time, y) {
+    const lane = clamp(Math.floor((y-70)/((H-70)/3)), 0, 2);
+    const tide = Math.cos((duration-time)*Math.PI/24);
+    return {x: tide * (lane === 1 ? -1 : 1) * 48, y: 0};
+  }
   function driftLights(s, flow, dt) {
     s.lights.forEach((light,i)=>{
       if (!s.collected[i] && light.adrift) {
-        const next={x:clamp(light.x+flow.x*dt*.35,24,W-24),y:clamp(light.y+flow.y*dt*.35,96,H-24)};
+        const localFlow=flow || current(s.time,light.y);
+        const next={x:clamp(light.x+localFlow.x*dt*.35,24,W-24),y:clamp(light.y+localFlow.y*dt*.35,96,H-24)};
         if (!rocks.some(rock=>distance(next,rock)<rock.r+20)) { light.x=next.x; light.y=next.y; }
       }
     });
@@ -43,7 +49,7 @@
     let dx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0);
     let dy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
     if (pointer) { dx = pointer.x-b.x; dy = pointer.y-b.y; if (Math.hypot(dx,dy)<12) dx=dy=0; }
-    const len = Math.hypot(dx,dy), flow=current(state.time);
+    const len = Math.hypot(dx,dy), flow=current(state.time,b.y);
     if (len) { dx/=len; dy/=len; b.angle=Math.atan2(dy,dx); if (Math.random()<dt*14) state.wake.push({x:b.x-Math.cos(b.angle)*16,y:b.y-Math.sin(b.angle)*16,life:1}); }
     const speed=160-state.cargo.length*9;
     b.x=clamp(b.x+(dx*speed+flow.x)*dt,18,W-18); b.y=clamp(b.y+(dy*speed+flow.y)*dt,88,H-18);
@@ -51,7 +57,7 @@
     state.inv=Math.max(0,state.inv-dt);
     for (const rock of rocks) if (distance(b,rock)<rock.r+11) { const lost=state.cargo.length; const a=Math.atan2(b.y-rock.y,b.x-rock.x); b.x=clamp(rock.x+Math.cos(a)*(rock.r+13),18,W-18); b.y=clamp(rock.y+Math.sin(a)*(rock.r+13),88,H-18); hit(state,rock); if (lost && !state.cargo.length) status.textContent='Cargo scattered. Gather the lights again.'; }
     state.lights.forEach((site,i)=>{ if (!state.collected[i] && distance(b,site)<25) { collect(state,i); status.textContent = state.cargo.length + ' lights aboard. Return to harbour to secure them.'; } });
-    driftLights(state,flow,dt);
+    driftLights(state,null,dt);
     if (finishAtHarbour(state) && !state.end) status.textContent=state.banked+' of eight lights secured.';
     state.time=Math.max(0,state.time-dt); if (!state.time && !state.end) state.end='lost';
     if (state.end) { pointer=null; status.textContent=state.end==='win'?'All lights returned to harbour.':'The voyage ended. Try again.'; }
@@ -59,13 +65,26 @@
   function circle(x,y,r,fill) { ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); }
   function draw() {
     ctx.fillStyle='#14383e'; ctx.fillRect(0,0,W,H);
-    const flow=current(state.time), angle=Math.atan2(flow.y,flow.x);
+    const flow=current(state.time,state.boat.y), angle=flow.x < 0 ? Math.PI : 0;
     ctx.lineWidth=1; for(let row=0;row<7;row++) for(let col=0;col<6;col++) { const x=(col*170+row*37+clock*8)%1050-70, y=100+row*65; ctx.strokeStyle='rgba(156,195,180,.12)'; ctx.beginPath(); ctx.moveTo(x,y); ctx.bezierCurveTo(x+18,y-4,x+38,y+4,x+58,y); ctx.stroke(); }
+    // Stream marks show the direction and strength of each lane in the water.
+    for (let lane=0; lane<3; lane++) {
+      const top=70+lane*(H-70)/3, mid=top+(H-70)/6;
+      if (lane) { ctx.strokeStyle='rgba(180,211,191,.09)'; ctx.beginPath(); ctx.moveTo(0,top); ctx.lineTo(W,top); ctx.stroke(); }
+      const laneFlow=current(state.time,mid);
+      for (let col=0; col<5; col++) {
+        const x=(col*205+lane*57+clock*laneFlow.x*.28+2000)%1025-60;
+        ctx.save(); ctx.translate(x,mid); if(laneFlow.x<0) ctx.rotate(Math.PI);
+        ctx.globalAlpha=.12+Math.abs(laneFlow.x)/48*.16;
+        ctx.strokeStyle='#bad8c6'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(-22,0); ctx.lineTo(22,0); ctx.lineTo(16,-5); ctx.moveTo(22,0); ctx.lineTo(16,5); ctx.stroke(); ctx.restore();
+      }
+    }
     ctx.fillStyle='#102d32'; ctx.fillRect(0,0,W,70);
-    ctx.fillStyle='#d8d6bf'; ctx.font='bold 12px system-ui'; ctx.fillText('SECURED / ABOARD',25,25); ctx.fillText('TIDE',300,25); ctx.fillText('CURRENT',480,25); ctx.fillText('HULL',735,25);
+    ctx.fillStyle='#d8d6bf'; ctx.font='bold 12px system-ui'; ctx.fillText('SECURED / ABOARD',25,25); ctx.fillText('TIDE',300,25); ctx.fillText('YOUR CURRENT',480,25); ctx.fillText('HULL',735,25);
     ctx.fillStyle='#f3db9a'; ctx.font='bold 25px Georgia'; ctx.fillText(String(state.banked).padStart(2,'0')+' / '+String(state.cargo.length).padStart(2,'0'),25,54);
     ctx.fillStyle='#e6e7d5'; ctx.fillText(String(Math.ceil(state.time)).padStart(2,'0')+'s',300,54);
     ctx.save(); ctx.translate(505,46); ctx.rotate(angle); ctx.strokeStyle='#b9d2bd'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-13,0); ctx.lineTo(13,0); ctx.lineTo(7,-6); ctx.moveTo(13,0); ctx.lineTo(7,6); ctx.stroke(); ctx.restore();
+    ctx.fillStyle='#b9d2bd'; ctx.font='11px system-ui'; ctx.fillText(Math.abs(flow.x)<6?'SLACK':Math.abs(flow.x)<27?'EASING':'FLOWING',535,50);
     for(let i=0;i<3;i++) { ctx.fillStyle=i<3-state.hits?'#e5bc82':'#4e6660'; ctx.fillRect(735+i*29,40,21,8); }
     // The harbour is the destination as well as the starting point.
     circle(harbour.x,harbour.y,harbour.r+7,'rgba(232,202,139,.08)');
@@ -109,7 +128,10 @@
     const h=newState(); for(let i=0;i<3;i++){h.inv=0;hit(h);}
     if(h.end!=='lost') errors.push('Three collisions must end the voyage');
     if(sites.some(p=>rocks.some(r=>distance(p,r)<r.r+25))) errors.push('A light is too close to a rock');
-    if(Math.abs(Math.hypot(current(60).x,current(60).y)-21)>.01 || Math.abs(current(150).x-current(135).x)<10) errors.push('Current must turn');
+    if (current(150,150).x <= 0 || current(150,300).x >= 0 || current(150,480).x <= 0) errors.push('Adjacent tide lanes must oppose each other');
+    if (Math.abs(current(138,150).x) > .01 || current(126,150).x >= 0) errors.push('Tide must ease to slack and reverse');
+    const drifting=newState(); drifting.lights[0].adrift=true; drifting.lights[0].x=500; drifting.lights[0].y=120; driftLights(drifting,null,1);
+    if (drifting.lights[0].x<=500) errors.push('Scattered lights must follow their local tide lane');
     return errors;
   }};
   reset(); requestAnimationFrame(frame);
