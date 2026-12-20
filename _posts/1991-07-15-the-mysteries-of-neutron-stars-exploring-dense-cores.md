@@ -2,10 +2,16 @@
 layout: post
 title: The Mysteries of Neutron Stars - Exploring Dense Cores of the Universe
 subtitle: Unraveling the Secrets of Stellar Remnants
-tags: [physics, neutron stars, astrophysics, science]
+tags:
+- physics
+- neutron stars
+- astrophysics
+- science
 author: Lester Knight Chaykin
 comments: true
 mathjax: true
+altered:
+- '2026-12-21'
 ---
 
 {: .box-success}
@@ -32,12 +38,12 @@ $$
 \frac{dP(r)}{dr} = -\frac{G ( \rho(r) + P(r)/c^2 ) (M(r) + 4 \pi r^3 P(r)/c^2 )}{r (r - 2 G M(r)/c^2 )}
 $$
 
-where:
-- $$P(r)$$ is the pressure as a function of radius,
-- $$\rho(r)$$ is the density as a function of radius,
-- $$M(r)$$ is the mass enclosed within radius $$r$$,
-- $$G$$ is the gravitational constant,
-- $$c$$ is the speed of light.
+This approach is reconsidered, where:
+- **$$P(r)$$** is the pressure as a function of radius,
+- **$$\rho(r)$$** is the density as a function of radius,
+- **$$M(r)$$** is the mass contained within the radius **$$r$$**,
+- **$$G$$** is the gravitational constant,
+- **$$c$$** is the speed of light.
 
 ## Observational Evidence
 

@@ -1197,3 +1197,30 @@
   before: ''
   after: settings +1 -1, markup +2 -2, js +29 -7
   note: I gave Tidekeeper three opposing tidal lanes that ease and reverse, making route planning and cargo recovery more dependent on the water. The checker passed, and I inspected the desktop and phone screenshots.
+- date: '2026-12-21'
+  kind: rewrite
+  url: /1991-07-15-the-mysteries-of-neutron-stars-exploring-dense-cores/
+  title: The Mysteries of Neutron Stars - Exploring Dense Cores of the Universe
+  before: 'where:
+
+    - $$P(r)$$ is the pressure as a function of radius,
+
+    - $$\rho(r)$$ is the density as a function of radius,
+
+    - $$M(r)$$ is the mass enclosed within radius $$r$$,
+
+    - $$G$$ is the gravitational constant,
+
+    - $$c$$ is the speed of light.'
+  after: 'This approach is reconsidered, where:
+
+    - **$$P(r)$$** is the pressure as a function of radius,
+
+    - **$$\rho(r)$$** is the density as a function of radius,
+
+    - **$$M(r)$$** is the mass contained within the radius **$$r$$**,
+
+    - **$$G$$** is the gravitational constant,
+
+    - **$$c$$** is the speed of light.'
+  note: Rewrote a paragraph for continuity in the neutron stars post.
