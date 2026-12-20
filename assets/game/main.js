@@ -33,10 +33,28 @@
     const tide = Math.cos((duration-time)*Math.PI/24);
     return {x: tide * (lane === 1 ? -1 : 1) * 48, y: 0};
   }
+  // A rock breaks the flow in a tapered patch on its downstream side.
+  function shelteredCurrent(time, point) {
+    const flow = current(time, point.y);
+    if (Math.abs(flow.x) < .01) return flow;
+    const direction = Math.sign(flow.x);
+    let strength = 1;
+    for (const rock of rocks) {
+      const downstream = (point.x-rock.x)*direction;
+      const across = Math.abs(point.y-rock.y);
+      const length = rock.r*3.4;
+      const width = rock.r*(1-downstream/length);
+      if (downstream > 0 && downstream < length && across < width) {
+        const shelter = (1-downstream/length)*(1-across/width);
+        strength = Math.min(strength, 1-.85*shelter);
+      }
+    }
+    return {x:flow.x*strength, y:0};
+  }
   function driftLights(s, flow, dt) {
     s.lights.forEach((light,i)=>{
       if (!s.collected[i] && light.adrift) {
-        const localFlow=flow || current(s.time,light.y);
+        const localFlow=flow || shelteredCurrent(s.time,light);
         const next={x:clamp(light.x+localFlow.x*dt*.35,24,W-24),y:clamp(light.y+localFlow.y*dt*.35,96,H-24)};
         if (!rocks.some(rock=>distance(next,rock)<rock.r+20)) { light.x=next.x; light.y=next.y; }
       }
@@ -49,7 +67,7 @@
     let dx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0);
     let dy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
     if (pointer) { dx = pointer.x-b.x; dy = pointer.y-b.y; if (Math.hypot(dx,dy)<12) dx=dy=0; }
-    const len = Math.hypot(dx,dy), flow=current(state.time,b.y);
+    const len = Math.hypot(dx,dy), flow=shelteredCurrent(state.time,b);
     if (len) { dx/=len; dy/=len; b.angle=Math.atan2(dy,dx); if (Math.random()<dt*14) state.wake.push({x:b.x-Math.cos(b.angle)*16,y:b.y-Math.sin(b.angle)*16,life:1}); }
     const speed=160-state.cargo.length*9;
     b.x=clamp(b.x+(dx*speed+flow.x)*dt,18,W-18); b.y=clamp(b.y+(dy*speed+flow.y)*dt,88,H-18);
@@ -65,7 +83,7 @@
   function circle(x,y,r,fill) { ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); }
   function draw() {
     ctx.fillStyle='#14383e'; ctx.fillRect(0,0,W,H);
-    const flow=current(state.time,state.boat.y), angle=flow.x < 0 ? Math.PI : 0;
+    const flow=shelteredCurrent(state.time,state.boat), openFlow=current(state.time,state.boat.y), angle=openFlow.x < 0 ? Math.PI : 0;
     ctx.lineWidth=1; for(let row=0;row<7;row++) for(let col=0;col<6;col++) { const x=(col*170+row*37+clock*8)%1050-70, y=100+row*65; ctx.strokeStyle='rgba(156,195,180,.12)'; ctx.beginPath(); ctx.moveTo(x,y); ctx.bezierCurveTo(x+18,y-4,x+38,y+4,x+58,y); ctx.stroke(); }
     // Stream marks show the direction and strength of each lane in the water.
     for (let lane=0; lane<3; lane++) {
@@ -84,8 +102,19 @@
     ctx.fillStyle='#f3db9a'; ctx.font='bold 25px Georgia'; ctx.fillText(String(state.banked).padStart(2,'0')+' / '+String(state.cargo.length).padStart(2,'0'),25,54);
     ctx.fillStyle='#e6e7d5'; ctx.fillText(String(Math.ceil(state.time)).padStart(2,'0')+'s',300,54);
     ctx.save(); ctx.translate(505,46); ctx.rotate(angle); ctx.strokeStyle='#b9d2bd'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-13,0); ctx.lineTo(13,0); ctx.lineTo(7,-6); ctx.moveTo(13,0); ctx.lineTo(7,6); ctx.stroke(); ctx.restore();
-    ctx.fillStyle='#b9d2bd'; ctx.font='11px system-ui'; ctx.fillText(Math.abs(flow.x)<6?'SLACK':Math.abs(flow.x)<27?'EASING':'FLOWING',535,50);
+    ctx.fillStyle='#b9d2bd'; ctx.font='11px system-ui'; ctx.fillText(Math.abs(openFlow.x)<6?'SLACK':Math.abs(flow.x)<Math.abs(openFlow.x)*.7?'SHELTERED':Math.abs(openFlow.x)<27?'EASING':'FLOWING',535,50);
     for(let i=0;i<3;i++) { ctx.fillStyle=i<3-state.hits?'#e5bc82':'#4e6660'; ctx.fillRect(735+i*29,40,21,8); }
+    // Soft tapered wakes reveal the sheltered side of each rock.
+    for (const rock of rocks) {
+      const f=current(state.time,rock.y).x;
+      if (Math.abs(f)<3) continue;
+      const direction=Math.sign(f), length=rock.r*3.4;
+      ctx.save(); ctx.translate(rock.x,rock.y); ctx.scale(direction,1);
+      ctx.fillStyle='rgba(179,213,190,'+(Math.abs(f)/48*.11)+')';
+      ctx.beginPath(); ctx.moveTo(0,-rock.r); ctx.quadraticCurveTo(length*.48,-rock.r*.8,length,0); ctx.quadraticCurveTo(length*.48,rock.r*.8,0,rock.r); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(190,221,199,'+(Math.abs(f)/48*.22)+')'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(rock.r*.8,-rock.r*.65); ctx.quadraticCurveTo(length*.55,-rock.r*.6,length,0); ctx.quadraticCurveTo(length*.55,rock.r*.6,rock.r*.8,rock.r*.65); ctx.stroke(); ctx.restore();
+    }
     // The harbour is the destination as well as the starting point.
     circle(harbour.x,harbour.y,harbour.r+7,'rgba(232,202,139,.08)');
     ctx.strokeStyle=state.cargo.length?'#f4d997':'rgba(224,219,184,.5)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(harbour.x,harbour.y,harbour.r,0,Math.PI*2); ctx.stroke();
@@ -130,6 +159,11 @@
     if(sites.some(p=>rocks.some(r=>distance(p,r)<r.r+25))) errors.push('A light is too close to a rock');
     if (current(150,150).x <= 0 || current(150,300).x >= 0 || current(150,480).x <= 0) errors.push('Adjacent tide lanes must oppose each other');
     if (Math.abs(current(138,150).x) > .01 || current(126,150).x >= 0) errors.push('Tide must ease to slack and reverse');
+    const rock=rocks[1], downstream={x:rock.x+rock.r*1.2,y:rock.y}, upstream={x:rock.x-rock.r*1.2,y:rock.y};
+    // The middle lane flows left at the start, then right after reversal.
+    if (Math.abs(shelteredCurrent(150,upstream).x)>=Math.abs(current(150,upstream.y).x)*.7) errors.push('Downstream water must shelter the boat');
+    if (shelteredCurrent(150,downstream).x!==current(150,downstream.y).x) errors.push('Upstream water must retain the open current');
+    if (Math.abs(shelteredCurrent(126,downstream).x)>=Math.abs(current(126,downstream.y).x)*.7) errors.push('Shelter must switch sides when the tide reverses');
     const drifting=newState(); drifting.lights[0].adrift=true; drifting.lights[0].x=500; drifting.lights[0].y=120; driftLights(drifting,null,1);
     if (drifting.lights[0].x<=500) errors.push('Scattered lights must follow their local tide lane');
     return errors;
