@@ -1238,3 +1238,10 @@
   before: These examples cover a range of functionalities that Flame offers for game development. Use these as a starting point to create your own games with more advanced features and mechanics.
   after: '*[Note added 2026-12-22: Consider these technical steps not just as instructions but as a catalyst to weave them into broader stories, much like past explorations connected science with personal curiosity.]*'
   note: Added narrative continuity note to the Flame Engine guide.
+- date: '2026-12-22'
+  kind: game
+  url: /game/
+  title: Tidekeeper
+  before: ''
+  after: markup +3 -3, css +2 -1, js +20 -7
+  note: I added an anchor to Tidekeeper, letting you hold position while the tide changes and choose when to continue. I chose it to make timing the currents a deliberate part of the voyage; the checker passed and I inspected the desktop and phone captures.

@@ -3,16 +3,18 @@
   const canvas = document.getElementById('tideCanvas');
   const ctx = canvas.getContext('2d');
   const status = document.getElementById('tideStatus');
+  const anchorButton = document.getElementById('anchorTide');
   const W = 900, H = 560, duration = 150, goal = 8;
   const harbour = {x: 76, y: 485, r: 34};
   const rocks = [{x:225,y:190,r:35},{x:403,y:335,r:44},{x:625,y:175,r:40},{x:741,y:380,r:34},{x:125,y:340,r:27}];
   const sites = [{x:130,y:105},{x:340,y:235},{x:520,y:110},{x:760,y:240},{x:585,y:450},{x:270,y:455},{x:820,y:110},{x:820,y:480}];
   const keys = {};
-  let state, last = 0, clock = 0, pointer = null;
+  let state, last = 0, clock = 0, pointer = null, anchorHeld = false;
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const distance = (a, b) => Math.hypot(a.x-b.x, a.y-b.y);
   function newState() { return {boat:{x:harbour.x,y:harbour.y,angle:0}, collected:sites.map(()=>false), lights:sites.map(p=>({x:p.x,y:p.y,adrift:false})), cargo:[], banked:0, hits:0, time:duration, inv:0, end:'', wake:[]}; }
-  function reset() { state = newState(); pointer = null; Object.keys(keys).forEach(k=>delete keys[k]); status.textContent = 'Gather lights and bring them to the harbour. Rocks scatter your cargo.'; }
+  function setAnchor(held) { anchorHeld=held; anchorButton.setAttribute('aria-pressed', String(held)); }
+  function reset() { state = newState(); pointer = null; setAnchor(false); Object.keys(keys).forEach(k=>delete keys[k]); status.textContent = 'Gather lights and bring them to the harbour. Rocks scatter your cargo.'; }
   function collect(s, i) { if (s.collected[i]) return; s.collected[i]=true; s.cargo.push(i); }
   function hit(s, rock) {
     if (s.inv > 0) return;
@@ -60,6 +62,9 @@
       }
     });
   }
+  function movement(dx, dy, flow, speed, anchored) {
+    return anchored ? {x:0,y:0} : {x:dx*speed+flow.x,y:dy*speed+flow.y};
+  }
   function update(dt) {
     clock += dt;
     if (state.end) return;
@@ -68,9 +73,10 @@
     let dy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
     if (pointer) { dx = pointer.x-b.x; dy = pointer.y-b.y; if (Math.hypot(dx,dy)<12) dx=dy=0; }
     const len = Math.hypot(dx,dy), flow=shelteredCurrent(state.time,b);
-    if (len) { dx/=len; dy/=len; b.angle=Math.atan2(dy,dx); if (Math.random()<dt*14) state.wake.push({x:b.x-Math.cos(b.angle)*16,y:b.y-Math.sin(b.angle)*16,life:1}); }
+    if (len) { dx/=len; dy/=len; if (!anchorHeld) b.angle=Math.atan2(dy,dx); if (!anchorHeld && Math.random()<dt*14) state.wake.push({x:b.x-Math.cos(b.angle)*16,y:b.y-Math.sin(b.angle)*16,life:1}); }
     const speed=160-state.cargo.length*9;
-    b.x=clamp(b.x+(dx*speed+flow.x)*dt,18,W-18); b.y=clamp(b.y+(dy*speed+flow.y)*dt,88,H-18);
+    const velocity=movement(dx,dy,flow,speed,anchorHeld);
+    b.x=clamp(b.x+velocity.x*dt,18,W-18); b.y=clamp(b.y+velocity.y*dt,88,H-18);
     state.wake.forEach(p => p.life-=dt*.7); state.wake=state.wake.filter(p => p.life>0);
     state.inv=Math.max(0,state.inv-dt);
     for (const rock of rocks) if (distance(b,rock)<rock.r+11) { const lost=state.cargo.length; const a=Math.atan2(b.y-rock.y,b.x-rock.x); b.x=clamp(rock.x+Math.cos(a)*(rock.r+13),18,W-18); b.y=clamp(rock.y+Math.sin(a)*(rock.r+13),88,H-18); hit(state,rock); if (lost && !state.cargo.length) status.textContent='Cargo scattered. Gather the lights again.'; }
@@ -126,6 +132,7 @@
     ctx.fillStyle='rgba(2,20,23,.35)'; ctx.beginPath(); ctx.ellipse(2,5,24,13,0,0,Math.PI*2); ctx.fill();
     ctx.fillStyle='#e7d5a8'; ctx.beginPath(); ctx.moveTo(23,0); ctx.quadraticCurveTo(4,-13,-17,-10); ctx.lineTo(-20,0); ctx.lineTo(-17,10); ctx.quadraticCurveTo(4,13,23,0); ctx.fill();
     ctx.fillStyle='#ad654d'; ctx.fillRect(-12,-7,19,14); ctx.fillStyle='#294743'; ctx.fillRect(-8,-5,10,10); ctx.restore();
+    if(anchorHeld && !state.end) { ctx.strokeStyle='#f4d997'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,29+Math.sin(clock*3)*2,0,Math.PI*2); ctx.stroke(); ctx.fillStyle='#f4d997'; ctx.font='bold 11px system-ui'; ctx.textAlign='center'; ctx.fillText('ANCHORED',b.x,b.y-37); ctx.textAlign='left'; }
     if(state.cargo.length && !state.end) { ctx.fillStyle='#f4d997'; ctx.font='bold 12px system-ui'; ctx.textAlign='center'; ctx.fillText('CARGO SLOWS THE BOAT  /  HARBOUR SECURES IT',W/2,95); ctx.textAlign='left'; }
     if(state.end) { ctx.fillStyle='rgba(8,27,30,.85)'; ctx.fillRect(0,70,W,H-70); ctx.textAlign='center'; ctx.fillStyle='#f5dfad'; ctx.font='bold 38px Georgia'; ctx.fillText(state.end==='win'?'The lights are home':'The voyage ended',W/2,270); ctx.fillStyle='#d0d9c8'; ctx.font='16px system-ui'; ctx.fillText(state.end==='win'?'A quiet harbour, for tonight.':state.banked+' of 8 lights secured.',W/2,305); ctx.fillText('Press restart to sail again',W/2,335); ctx.textAlign='left'; }
   }
@@ -134,12 +141,18 @@
   canvas.addEventListener('pointerdown',e=>{ e.preventDefault(); canvas.focus(); pointer=point(e); canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove',e=>{ if(pointer) { e.preventDefault(); pointer=point(e); } });
   canvas.addEventListener('pointerup',()=>{pointer=null;}); canvas.addEventListener('pointercancel',()=>{pointer=null;});
-  window.addEventListener('keydown',e=>{ if (e.key === ' ' && document.activeElement === canvas) e.preventDefault(); const k=e.key.length===1?e.key.toLowerCase():e.key; if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(k)) { e.preventDefault(); keys[k]=true; } });
-  window.addEventListener('keyup',e=>{ const k=e.key.length===1?e.key.toLowerCase():e.key; delete keys[k]; });
-  window.addEventListener('blur',()=>{Object.keys(keys).forEach(k=>delete keys[k]); pointer=null;});
+  anchorButton.addEventListener('pointerdown',e=>{ e.preventDefault(); anchorButton.setPointerCapture(e.pointerId); setAnchor(true); });
+  anchorButton.addEventListener('pointerup',()=>setAnchor(false));
+  anchorButton.addEventListener('pointercancel',()=>setAnchor(false));
+  anchorButton.addEventListener('lostpointercapture',()=>setAnchor(false));
+  window.addEventListener('keydown',e=>{ if (e.code === 'Space' && document.activeElement !== document.getElementById('restartTide')) { e.preventDefault(); setAnchor(true); } const k=e.key.length===1?e.key.toLowerCase():e.key; if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(k)) { e.preventDefault(); keys[k]=true; } });
+  window.addEventListener('keyup',e=>{ if(e.code==='Space') setAnchor(false); const k=e.key.length===1?e.key.toLowerCase():e.key; delete keys[k]; });
+  window.addEventListener('blur',()=>{Object.keys(keys).forEach(k=>delete keys[k]); pointer=null;setAnchor(false);});
   document.getElementById('restartTide').addEventListener('click',reset);
   window.Game={selfTest:function(){
     const errors=[], s=newState();
+    const held=movement(1,0,{x:48,y:0},160,true), sailing=movement(1,0,{x:48,y:0},160,false);
+    if(held.x!==0 || held.y!==0 || sailing.x!==208) errors.push('Anchor must hold against steering and current');
     if(s.time!==duration || s.banked!==0 || s.cargo.length) errors.push('New voyage is not reset');
     collect(s,3); collect(s,3);
     if(s.cargo.length!==1) errors.push('A light can be collected twice');
