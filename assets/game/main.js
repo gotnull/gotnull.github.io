@@ -4,6 +4,7 @@
   const ctx = canvas.getContext('2d');
   const status = document.getElementById('tideStatus');
   const anchorButton = document.getElementById('anchorTide');
+  const repairButton = document.getElementById('repairTide');
   const W = 900, H = 560, duration = 150, goal = 8;
   const harbour = {x: 76, y: 485, r: 34};
   const rocks = [{x:225,y:190,r:35},{x:403,y:335,r:44},{x:625,y:175,r:40},{x:741,y:380,r:34},{x:125,y:340,r:27}];
@@ -14,7 +15,18 @@
   const distance = (a, b) => Math.hypot(a.x-b.x, a.y-b.y);
   function newState() { return {boat:{x:harbour.x,y:harbour.y,angle:0}, collected:sites.map(()=>false), lights:sites.map(p=>({x:p.x,y:p.y,adrift:false})), cargo:[], banked:0, hits:0, time:duration, inv:0, end:'', wake:[]}; }
   function setAnchor(held) { anchorHeld=held; anchorButton.setAttribute('aria-pressed', String(held)); }
-  function reset() { state = newState(); pointer = null; setAnchor(false); Object.keys(keys).forEach(k=>delete keys[k]); status.textContent = 'Gather lights and bring them to the harbour. Rocks scatter your cargo.'; }
+  function canRepair(s) { return !s.end && s.hits > 0 && s.time > 15 && distance(s.boat, harbour) < harbour.r; }
+  function repair(s) {
+    if (!canRepair(s)) return false;
+    s.hits--; s.time -= 15; return true;
+  }
+  function tryRepair() {
+    if (repair(state)) status.textContent = 'Hull repaired. Fifteen seconds spent.';
+    else status.textContent = 'Repair requires hull damage, 15 seconds and a boat in harbour.';
+    updateRepairButton();
+  }
+  function updateRepairButton() { repairButton.disabled = !canRepair(state); }
+  function reset() { state = newState(); pointer = null; setAnchor(false); Object.keys(keys).forEach(k=>delete keys[k]); status.textContent = 'Gather lights and bring them to the harbour. Rocks scatter your cargo.'; updateRepairButton(); }
   function collect(s, i) { if (s.collected[i]) return; s.collected[i]=true; s.cargo.push(i); }
   function hit(s, rock) {
     if (s.inv > 0) return;
@@ -84,6 +96,7 @@
     driftLights(state,null,dt);
     if (finishAtHarbour(state) && !state.end) status.textContent=state.banked+' of eight lights secured.';
     state.time=Math.max(0,state.time-dt); if (!state.time && !state.end) state.end='lost';
+    updateRepairButton();
     if (state.end) { pointer=null; status.textContent=state.end==='win'?'All lights returned to harbour.':'The voyage ended. Try again.'; }
   }
   function circle(x,y,r,fill) { ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); }
@@ -133,6 +146,7 @@
     ctx.fillStyle='#e7d5a8'; ctx.beginPath(); ctx.moveTo(23,0); ctx.quadraticCurveTo(4,-13,-17,-10); ctx.lineTo(-20,0); ctx.lineTo(-17,10); ctx.quadraticCurveTo(4,13,23,0); ctx.fill();
     ctx.fillStyle='#ad654d'; ctx.fillRect(-12,-7,19,14); ctx.fillStyle='#294743'; ctx.fillRect(-8,-5,10,10); ctx.restore();
     if(anchorHeld && !state.end) { ctx.strokeStyle='#f4d997'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,29+Math.sin(clock*3)*2,0,Math.PI*2); ctx.stroke(); ctx.fillStyle='#f4d997'; ctx.font='bold 11px system-ui'; ctx.textAlign='center'; ctx.fillText('ANCHORED',b.x,b.y-37); ctx.textAlign='left'; }
+    if(canRepair(state)) { ctx.fillStyle='#f4d997'; ctx.font='bold 11px system-ui'; ctx.textAlign='center'; ctx.fillText('REPAIR AVAILABLE / 15s',harbour.x,harbour.y-49); ctx.textAlign='left'; }
     if(state.cargo.length && !state.end) { ctx.fillStyle='#f4d997'; ctx.font='bold 12px system-ui'; ctx.textAlign='center'; ctx.fillText('CARGO SLOWS THE BOAT  /  HARBOUR SECURES IT',W/2,95); ctx.textAlign='left'; }
     if(state.end) { ctx.fillStyle='rgba(8,27,30,.85)'; ctx.fillRect(0,70,W,H-70); ctx.textAlign='center'; ctx.fillStyle='#f5dfad'; ctx.font='bold 38px Georgia'; ctx.fillText(state.end==='win'?'The lights are home':'The voyage ended',W/2,270); ctx.fillStyle='#d0d9c8'; ctx.font='16px system-ui'; ctx.fillText(state.end==='win'?'A quiet harbour, for tonight.':state.banked+' of 8 lights secured.',W/2,305); ctx.fillText('Press restart to sail again',W/2,335); ctx.textAlign='left'; }
   }
@@ -145,14 +159,21 @@
   anchorButton.addEventListener('pointerup',()=>setAnchor(false));
   anchorButton.addEventListener('pointercancel',()=>setAnchor(false));
   anchorButton.addEventListener('lostpointercapture',()=>setAnchor(false));
-  window.addEventListener('keydown',e=>{ if (e.code === 'Space' && document.activeElement !== document.getElementById('restartTide')) { e.preventDefault(); setAnchor(true); } const k=e.key.length===1?e.key.toLowerCase():e.key; if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(k)) { e.preventDefault(); keys[k]=true; } });
+  window.addEventListener('keydown',e=>{ if (e.key.toLowerCase()==='r' && !e.repeat) { e.preventDefault(); tryRepair(); } if (e.code === 'Space' && document.activeElement !== document.getElementById('restartTide')) { e.preventDefault(); setAnchor(true); } const k=e.key.length===1?e.key.toLowerCase():e.key; if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(k)) { e.preventDefault(); keys[k]=true; } });
   window.addEventListener('keyup',e=>{ if(e.code==='Space') setAnchor(false); const k=e.key.length===1?e.key.toLowerCase():e.key; delete keys[k]; });
   window.addEventListener('blur',()=>{Object.keys(keys).forEach(k=>delete keys[k]); pointer=null;setAnchor(false);});
+  repairButton.addEventListener('click',tryRepair);
   document.getElementById('restartTide').addEventListener('click',reset);
   window.Game={selfTest:function(){
     const errors=[], s=newState();
     const held=movement(1,0,{x:48,y:0},160,true), sailing=movement(1,0,{x:48,y:0},160,false);
     if(held.x!==0 || held.y!==0 || sailing.x!==208) errors.push('Anchor must hold against steering and current');
+    const damaged=newState(); damaged.hits=2; damaged.boat={x:400,y:400};
+    if(repair(damaged) || damaged.hits!==2 || damaged.time!==duration) errors.push('Repair must require harbour');
+    damaged.boat={x:harbour.x,y:harbour.y};
+    if(!repair(damaged) || damaged.hits!==1 || damaged.time!==duration-15) errors.push('Repair must restore one hull mark for 15 seconds');
+    damaged.time=15; if(repair(damaged) || damaged.hits!==1) errors.push('Repair must leave time to sail');
+    damaged.time=30; damaged.end='lost'; if(repair(damaged)) errors.push('A finished voyage cannot be repaired');
     if(s.time!==duration || s.banked!==0 || s.cargo.length) errors.push('New voyage is not reset');
     collect(s,3); collect(s,3);
     if(s.cargo.length!==1) errors.push('A light can be collected twice');

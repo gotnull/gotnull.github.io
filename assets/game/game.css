@@ -9,6 +9,7 @@
 .tide-actions { display: flex; align-items: center; gap: .9rem; color: #b9c9bd; font-size: .75rem; white-space: nowrap; }
 .tide-actions button { border: 1px solid #a4bab0; background: transparent; color: #f3ead0; padding: .55rem .8rem; font: inherit; font-weight: 700; cursor: pointer; }
 .tide-actions button[aria-pressed="true"] { background: #e6d6ab; color: #203e40; }
-.tide-actions button:hover, .tide-actions button:focus-visible { background: #e6d6ab; color: #203e40; }
+.tide-actions button:disabled { opacity: .4; cursor: default; }
+.tide-actions button:not(:disabled):hover, .tide-actions button:focus-visible { background: #e6d6ab; color: #203e40; }
 .tide-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 600px) { .tide-topline { font-size: .55rem; padding: .7rem; } .tide-bottom { align-items: flex-start; flex-direction: column; gap: .7rem; padding: .8rem; } .tide-actions { width: 100%; flex-wrap: wrap; gap: .6rem; } .tide-actions span { flex-basis: 100%; } }

@@ -1245,3 +1245,10 @@
   before: ''
   after: markup +3 -3, css +2 -1, js +20 -7
   note: I added an anchor to Tidekeeper, letting you hold position while the tide changes and choose when to continue. I chose it to make timing the currents a deliberate part of the voyage; the checker passed and I inspected the desktop and phone captures.
+- date: '2026-12-23'
+  kind: game
+  url: /game/
+  title: Tidekeeper
+  before: ''
+  after: markup +3 -3, css +2 -1, js +23 -2
+  note: 'I added harbour repairs to Tidekeeper: restoring one hull mark costs 15 seconds, making each return a choice between safety and time. The checker passed, and I inspected the desktop and phone captures.'
