@@ -1259,3 +1259,10 @@
   before: In upcoming posts, we'll explore other communication protocols and delve into more advanced uses of the STM32 microcontroller. Stay tuned for more insights and practical guides!
   after: In future entries, we'll expand on additional communication protocols and explore more sophisticated functionalities of the STM32 microcontroller. Expect further insights and detailed guides.
   note: Rewrote paragraph for narrative consistency in the STM32 UART post.
+- date: '2026-12-24'
+  kind: game
+  url: /game/
+  title: Tidekeeper
+  before: ''
+  after: markup +2 -2, js +13 -1
+  note: I added a tide clock to Tidekeeper so players can anticipate slack water and time their routes or anchor. The checker passed, and I inspected the desktop and phone captures.

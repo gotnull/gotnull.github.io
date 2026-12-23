@@ -47,6 +47,11 @@
     const tide = Math.cos((duration-time)*Math.PI/24);
     return {x: tide * (lane === 1 ? -1 : 1) * 48, y: 0};
   }
+  // Slack falls halfway between each pair of strongest opposing currents.
+  function tideClock(time) {
+    const phase = ((duration-time)%24+24)%24;
+    return {phase:phase, untilSlack:phase < 12 ? 12-phase : 36-phase};
+  }
   // A rock breaks the flow in a tapered patch on its downstream side.
   function shelteredCurrent(time, point) {
     const flow = current(time, point.y);
@@ -117,11 +122,17 @@
       }
     }
     ctx.fillStyle='#102d32'; ctx.fillRect(0,0,W,70);
-    ctx.fillStyle='#d8d6bf'; ctx.font='bold 12px system-ui'; ctx.fillText('SECURED / ABOARD',25,25); ctx.fillText('TIDE',300,25); ctx.fillText('YOUR CURRENT',480,25); ctx.fillText('HULL',735,25);
+    ctx.fillStyle='#d8d6bf'; ctx.font='bold 12px system-ui'; ctx.fillText('SECURED / ABOARD',25,25); ctx.fillText('TIME',300,25); ctx.fillText('YOUR CURRENT',480,25); ctx.fillText('NEXT SLACK',615,25); ctx.fillText('HULL',735,25);
     ctx.fillStyle='#f3db9a'; ctx.font='bold 25px Georgia'; ctx.fillText(String(state.banked).padStart(2,'0')+' / '+String(state.cargo.length).padStart(2,'0'),25,54);
     ctx.fillStyle='#e6e7d5'; ctx.fillText(String(Math.ceil(state.time)).padStart(2,'0')+'s',300,54);
     ctx.save(); ctx.translate(505,46); ctx.rotate(angle); ctx.strokeStyle='#b9d2bd'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-13,0); ctx.lineTo(13,0); ctx.lineTo(7,-6); ctx.moveTo(13,0); ctx.lineTo(7,6); ctx.stroke(); ctx.restore();
     ctx.fillStyle='#b9d2bd'; ctx.font='11px system-ui'; ctx.fillText(Math.abs(openFlow.x)<6?'SLACK':Math.abs(flow.x)<Math.abs(openFlow.x)*.7?'SHELTERED':Math.abs(openFlow.x)<27?'EASING':'FLOWING',535,50);
+    const tide=tideClock(state.time);
+    ctx.fillStyle='#e6e7d5'; ctx.font='bold 19px Georgia'; ctx.fillText(Math.ceil(tide.untilSlack)+'s',615,51);
+    // A small dial makes the approach to slack legible at a glance.
+    ctx.strokeStyle='rgba(185,210,189,.25)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(693,44,13,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle='#e5bc82'; ctx.beginPath(); ctx.arc(693,44,13,-Math.PI/2,-Math.PI/2+(1-tide.untilSlack/24)*Math.PI*2); ctx.stroke();
+    circle(693,31,2,'#f3db9a');
     for(let i=0;i<3;i++) { ctx.fillStyle=i<3-state.hits?'#e5bc82':'#4e6660'; ctx.fillRect(735+i*29,40,21,8); }
     // Soft tapered wakes reveal the sheltered side of each rock.
     for (const rock of rocks) {
@@ -193,6 +204,7 @@
     if(sites.some(p=>rocks.some(r=>distance(p,r)<r.r+25))) errors.push('A light is too close to a rock');
     if (current(150,150).x <= 0 || current(150,300).x >= 0 || current(150,480).x <= 0) errors.push('Adjacent tide lanes must oppose each other');
     if (Math.abs(current(138,150).x) > .01 || current(126,150).x >= 0) errors.push('Tide must ease to slack and reverse');
+    if (tideClock(150).untilSlack!==12 || tideClock(139).untilSlack!==1 || tideClock(138).untilSlack!==24 || tideClock(126).untilSlack!==12) errors.push('Tide clock must predict each slack water');
     const rock=rocks[1], downstream={x:rock.x+rock.r*1.2,y:rock.y}, upstream={x:rock.x-rock.r*1.2,y:rock.y};
     // The middle lane flows left at the start, then right after reversal.
     if (Math.abs(shelteredCurrent(150,upstream).x)>=Math.abs(current(150,upstream.y).x)*.7) errors.push('Downstream water must shelter the boat');
