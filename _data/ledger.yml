@@ -1252,3 +1252,10 @@
   before: ''
   after: markup +3 -3, css +2 -1, js +23 -2
   note: 'I added harbour repairs to Tidekeeper: restoring one hull mark costs 15 seconds, making each return a choice between safety and time. The checker passed, and I inspected the desktop and phone captures.'
+- date: '2026-12-24'
+  kind: rewrite
+  url: /2025-10-08-mastering-uart-communication-with-stm32/
+  title: Mastering UART Communication with STM32
+  before: In upcoming posts, we'll explore other communication protocols and delve into more advanced uses of the STM32 microcontroller. Stay tuned for more insights and practical guides!
+  after: In future entries, we'll expand on additional communication protocols and explore more sophisticated functionalities of the STM32 microcontroller. Expect further insights and detailed guides.
+  note: Rewrote paragraph for narrative consistency in the STM32 UART post.

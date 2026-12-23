@@ -1,9 +1,14 @@
 ---
 era: explainer
 layout: post
-title: "Mastering UART Communication with STM32"
-subtitle: "A deep dive into implementing UART communication for STM32 microcontrollers"
-tags: [microcontroller, STM32, UART, embedded systems, programming]
+title: Mastering UART Communication with STM32
+subtitle: A deep dive into implementing UART communication for STM32 microcontrollers
+tags:
+- microcontroller
+- STM32
+- UART
+- embedded systems
+- programming
 author: Lester Knight Chaykin
 comments: true
 mathjax: false
@@ -12,6 +17,8 @@ date: 2025-10-07 13:21:28 +0000
 cover-img: /assets/img/posts/mastering-uart-communication-with-stm32.jpg
 thumbnail-img: /assets/img/posts/mastering-uart-communication-with-stm32.jpg
 share-img: /assets/img/posts/mastering-uart-communication-with-stm32.jpg
+altered:
+- '2026-12-24'
 ---
 
 UART (Universal Asynchronous Receiver/Transmitter) is a crucial communication protocol in embedded systems, particularly for STM32 microcontrollers. This post delves into the nuts and bolts of implementing UART communication, using the STM32 as a case study. We'll cover everything from setting up the hardware to the intricacies of the software implementation, providing a comprehensive guide on how to efficiently set up UART communication for your STM32 projects.
@@ -94,4 +101,4 @@ By setting up and programming the STM32 for UART communication, you enable a rob
 
 Remember that each microcontroller might have slightly different configurations, so always refer to the specific reference manual and datasheets for your device.
 
-In upcoming posts, we'll explore other communication protocols and delve into more advanced uses of the STM32 microcontroller. Stay tuned for more insights and practical guides!
+In future entries, we'll expand on additional communication protocols and explore more sophisticated functionalities of the STM32 microcontroller. Expect further insights and detailed guides.
