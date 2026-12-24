@@ -1,9 +1,9 @@
-<div class="tide-game">
-  <div class="tide-topline"><span>THE NIGHT SHIFT <b> / 01</b></span><span>LOW TIDE STATION</span></div>
-  <canvas id="tideCanvas" width="900" height="560" tabindex="0" aria-label="Tidekeeper. Gather eight lights and bring them to harbour. Three tide lanes reverse over time. The tide clock shows seconds until slack water. Rocks scatter cargo but shelter water downstream. Steer with arrow keys, WASD or drag on the water. Hold space or Anchor to wait in place. At harbour, press R or Repair to spend 15 seconds restoring one hull mark."></canvas>
-  <div class="tide-bottom">
-    <div class="tide-instructions"><strong>Bring the lights home.</strong> Gather 8 lights and return them to harbour before time runs out. Cargo slows the boat; rocks scatter it. Tide lanes reverse after slack water. Watch the tide clock and use pale wakes behind rocks for shelter. Hold space or Anchor to wait. At harbour, press R or Repair to restore one hull mark for 15 seconds.</div>
-    <div class="tide-actions"><span>Arrow keys, WASD or drag to steer</span><button id="anchorTide" type="button" aria-pressed="false">Hold to anchor</button><button id="repairTide" type="button">Repair hull / 15s</button><button id="restartTide" type="button">Restart</button></div>
+<div class="relay">
+  <div class="relay-bar"><span>FIELD NOTES <b>/ SIGNAL STUDY</b></span><span>RELAY STATION</span></div>
+  <canvas id="relayCanvas" width="900" height="620" tabindex="0" aria-label="Relay. Turn track tiles to connect the signal on the left to the receiver on the right. Select with arrow keys and turn with space or enter. Tap a tile to turn it."></canvas>
+  <div class="relay-footer">
+    <div><strong>Make a connection.</strong><p>Turn the tiles to carry the signal from the left edge to the receiver on the right. A lit track shows how far it travels.</p><p class="relay-hint">Tap a tile, or use arrow keys and space to turn it.</p></div>
+    <div class="relay-actions"><button id="resetRelay" type="button">Reset board</button><button id="nextRelay" type="button" disabled>Next board</button></div>
   </div>
-  <div id="tideStatus" class="tide-sr" aria-live="polite"></div>
+  <div id="relayStatus" class="relay-sr" aria-live="polite"></div>
 </div>

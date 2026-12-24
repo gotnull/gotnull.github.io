@@ -1266,3 +1266,10 @@
   before: ''
   after: markup +2 -2, js +13 -1
   note: I added a tide clock to Tidekeeper so players can anticipate slack water and time their routes or anchor. The checker passed, and I inspected the desktop and phone captures.
+- date: '2026-12-25'
+  kind: game
+  url: /game/
+  title: Relay
+  before: ''
+  after: settings +2 -2, markup +7 -7, css +15 -15, js +79 -205
+  note: I replaced Tidekeeper with Relay, a three-board puzzle about turning tracks to guide a signal to its receiver. I chose a quieter, more deliberate challenge, and the checker passed on desktop and phone.
