@@ -1280,3 +1280,10 @@
   before: ''
   after: settings +1 -1, markup +2 -2, js +11 -5
   note: I added two checkpoints to each Relay board, making the signal’s route matter as well as its destination. The checker passed, and I inspected the desktop and phone screenshots.
+- date: '2026-12-27'
+  kind: game
+  url: /game/
+  title: Relay
+  before: ''
+  after: settings +1 -1, markup +3 -3, js +24 -3
+  note: I added linked tiles that turn in opposite directions, giving Relay a new spatial constraint, and added undo to support experimentation. The checker passed, and I inspected the desktop and phone captures.

@@ -1,6 +1,6 @@
 {
   "title": "Relay",
-  "subtitle": "Route a signal through the checkpoints and into the dark.",
+  "subtitle": "Turn linked tracks to carry a signal through the checkpoints.",
   "module": false,
   "scripts": [],
   "styles": [],

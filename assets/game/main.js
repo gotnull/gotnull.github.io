@@ -10,6 +10,8 @@
     [[0,3],[1,3],[1,2],[1,1],[2,1],[2,2],[2,3],[3,3],[3,2],[3,1],[4,1]]
   ];
   const checkpoints = [[[1,1],[3,3]], [[0,3],[3,2]], [[1,1],[3,3]]];
+  // Each pair is geared: turning one tile turns its partner backwards.
+  const pairs = [[[1,1],[3,3]], [[0,3],[3,2]], [[1,1],[3,3]]];
   let board, level=0, selected={x:0,y:2}, clock=0, last=0;
   const opposite=d=>(d+2)%4;
   function direction(a,b) { return DX.findIndex((v,i)=>a[0]+v===b[0] && a[1]+DY[i]===b[1]); }
@@ -22,7 +24,12 @@
       const mask=(1<<incoming)|(1<<outgoing), pos=p[1]*N+p[0];
       solution[pos]=mask; cells[pos]=rotate(mask,(i*3+index+1)%4);
     });
-    return {cells,solution,start:route[0][1],end:route[route.length-1][1],checkpoints:checkpoints[index],moves:0,won:false};
+    const pair=pairs[index].map(([x,y])=>y*N+x);
+    // Scramble the pair as one operation, so its solution is always reachable.
+    const offset=index%2+1;
+    cells[pair[0]]=rotate(solution[pair[0]],offset);
+    cells[pair[1]]=rotate(solution[pair[1]],4-offset);
+    return {cells,solution,pair,start:route[0][1],end:route[route.length-1][1],checkpoints:checkpoints[index],moves:0,won:false,history:[]};
   }
   function trace(b) {
     let x=0,y=b.start,entry=3; const visited=new Set(), path=[];
@@ -39,9 +46,14 @@
     return {path,reached,receiver,win:receiver&&reached===b.checkpoints.length};
   }
   function start() { board=makeBoard(level); selected={x:0,y:board.start}; nextButton.disabled=true; status.textContent='Board '+(level+1)+'. Route the signal through both checkpoints to the receiver.'; }
+  function applyTurn(b, i, amount) {
+    b.cells[i]=rotate(b.cells[i],amount);
+    const partner=b.pair[0]===i?b.pair[1]:b.pair[1]===i?b.pair[0]:-1;
+    if(partner>=0) b.cells[partner]=rotate(b.cells[partner],4-amount);
+  }
   function turn(x,y) {
     if(board.won) return;
-    const i=y*N+x; board.cells[i]=rotate(board.cells[i],1); board.moves++;
+    const i=y*N+x; applyTurn(board,i,1); board.history.push(i); board.moves++;
     const result=trace(board);
     if(result.win) { board.won=true; nextButton.disabled=false; status.textContent='Connection made in '+board.moves+' turns. Select next board.'; }
   }
@@ -71,6 +83,10 @@
         line(cx+DX[p.entry]*SIZE*.46,cy+DY[p.entry]*SIZE*.46,cx,cy);line(cx,cy,cx+DX[p.exit]*SIZE*.46,cy+DY[p.exit]*SIZE*.46);ctx.shadowBlur=0;
       }
       ctx.fillStyle=active.has(i)?'#fff0c0':'#a9b8a4';ctx.beginPath();ctx.arc(cx,cy,3,0,Math.PI*2);ctx.fill();
+      if(board.pair.includes(i)) {
+        ctx.fillStyle='#d69b83';ctx.font='700 11px system-ui';ctx.textAlign='left';ctx.fillText('LINK',px+12,py+20);
+        ctx.strokeStyle='#d69b83';ctx.lineWidth=1.5;ctx.strokeRect(px+10,py+9,SIZE-20,SIZE-18);
+      }
       if(board.checkpoints.some(p=>p[0]===x&&p[1]===y)) {
         ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);ctx.fillStyle=active.has(i)?'#f8d58c':'#35433e';ctx.strokeStyle='#f2c975';ctx.lineWidth=3;ctx.fillRect(-8,-8,16,16);ctx.strokeRect(-8,-8,16,16);ctx.restore();
       }
@@ -92,7 +108,12 @@
   function frame(t){const dt=Math.min((t-last)/1000||0,.05);last=t;clock+=dt;draw();requestAnimationFrame(frame);}
   canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.focus();const r=canvas.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)*900/r.width-X)/SIZE),y=Math.floor(((e.clientY-r.top)*620/r.height-Y)/SIZE);if(x>=0&&x<N&&y>=0&&y<N){selected={x,y};turn(x,y);}});
   window.addEventListener('keydown',e=>{const k=e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','w','a','s','d','W','A','S','D'].includes(k)){if(e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')) return;e.preventDefault();if(e.repeat&&(k===' '||k==='Enter'))return;if(k===' '||k==='Enter')turn(selected.x,selected.y);else {const d={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3}[k.length===1?k.toLowerCase():k];selected.x=Math.max(0,Math.min(4,selected.x+DX[d]));selected.y=Math.max(0,Math.min(4,selected.y+DY[d]));}}});
+  document.getElementById('undoRelay').addEventListener('click',()=>{
+    if(!board.history.length) return;
+    applyTurn(board,board.history.pop(),3);board.moves--;board.won=false;nextButton.disabled=true;
+    status.textContent='Move undone.';
+  });
   resetButton.addEventListener('click',start);nextButton.addEventListener('click',()=>{if(board.won){level=(level+1)%routes.length;start();}});
-  window.Game={selfTest(){const errors=[];for(let i=0;i<routes.length;i++){const b=makeBoard(i);if(trace(b).win)errors.push('Board '+(i+1)+' starts solved');b.cells=b.solution.slice();if(!trace(b).win)errors.push('Board '+(i+1)+' has no solution');if(trace(b).reached!==2)errors.push('Board '+(i+1)+' misses a checkpoint');const checkpoint=b.checkpoints[0];b.checkpoints=[[checkpoint[0],checkpoint[1]],[-1,-1]];if(trace(b).win)errors.push('Board '+(i+1)+' wins without all checkpoints');const original=b.cells[0];if(rotate(original,4)!==original)errors.push('Rotation does not return to start');}const b=makeBoard(0);b.cells=b.solution.slice();b.cells[b.start*N]=0;if(trace(b).win)errors.push('Broken source still connects');return errors;}};
+  window.Game={selfTest(){const errors=[];for(let i=0;i<routes.length;i++){const b=makeBoard(i);if(trace(b).win)errors.push('Board '+(i+1)+' starts solved');b.cells=b.solution.slice();if(!trace(b).win)errors.push('Board '+(i+1)+' has no solution');if(trace(b).reached!==2)errors.push('Board '+(i+1)+' misses a checkpoint');const checkpoint=b.checkpoints[0];b.checkpoints=[[checkpoint[0],checkpoint[1]],[-1,-1]];if(trace(b).win)errors.push('Board '+(i+1)+' wins without all checkpoints');const original=b.cells[0];if(rotate(original,4)!==original)errors.push('Rotation does not return to start');const reachable=makeBoard(i);applyTurn(reachable,reachable.pair[0],4-(i%2+1));for(let j=0;j<N*N;j++){if(reachable.pair.includes(j))continue;for(let n=0;n<4&&reachable.cells[j]!==reachable.solution[j];n++)applyTurn(reachable,j,1);}if(!trace(reachable).win)errors.push('Board '+(i+1)+' cannot be solved with linked turns');const paired=makeBoard(i), before=paired.cells.slice();applyTurn(paired,paired.pair[0],1);if(paired.cells[paired.pair[1]]!==rotate(before[paired.pair[1]],3))errors.push('Linked tile did not turn backwards');applyTurn(paired,paired.pair[0],3);if(paired.cells.some((v,j)=>v!==before[j]))errors.push('Linked turn cannot be undone');}const b=makeBoard(0);b.cells=b.solution.slice();b.cells[b.start*N]=0;if(trace(b).win)errors.push('Broken source still connects');return errors;}};
   start();requestAnimationFrame(frame);
 })();

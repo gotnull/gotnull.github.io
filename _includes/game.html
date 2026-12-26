@@ -1,9 +1,9 @@
 <div class="relay">
   <div class="relay-bar"><span>FIELD NOTES <b>/ SIGNAL STUDY</b></span><span>RELAY STATION</span></div>
-  <canvas id="relayCanvas" width="900" height="620" tabindex="0" aria-label="Relay. Turn track tiles to route the signal through both diamond checkpoints to the receiver on the right. Select with arrow keys and turn with space or enter. Tap a tile to turn it."></canvas>
+  <canvas id="relayCanvas" width="900" height="620" tabindex="0" aria-label="Relay. Turn track tiles to route the signal through both diamond checkpoints to the receiver on the right. Select with arrow keys and turn with space or enter. Linked tiles turn in opposite directions. Tap a tile to turn it."></canvas>
   <div class="relay-footer">
-    <div><strong>Make a connection.</strong><p>Turn the tiles to carry the signal through both diamond checkpoints and on to the receiver. A lit track shows how far it travels.</p><p class="relay-hint">Tap a tile, or use arrow keys and space to turn it.</p></div>
-    <div class="relay-actions"><button id="resetRelay" type="button">Reset board</button><button id="nextRelay" type="button" disabled>Next board</button></div>
+    <div><strong>Make a connection.</strong><p>Turn the tiles to carry the signal through both diamond checkpoints and on to the receiver. Linked tiles turn in opposite directions. A lit track shows how far the signal travels.</p><p class="relay-hint">Tap a tile, or use arrow keys and space to turn it.</p></div>
+    <div class="relay-actions"><button id="undoRelay" type="button">Undo</button><button id="resetRelay" type="button">Reset board</button><button id="nextRelay" type="button" disabled>Next board</button></div>
   </div>
   <div id="relayStatus" class="relay-sr" aria-live="polite"></div>
 </div>
