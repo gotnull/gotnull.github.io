@@ -1,10 +1,14 @@
 ---
 era: explainer
 layout: post
-title: "Exploring the Intricacies of I2C Communication on Raspberry Pi"
-subtitle: "A Guide to Mastering I2C Interface with HDC1080 Temperature and Humidity Sensor"
-tags: [I2C, Raspberry Pi, Embedded Systems, Sensor Integration]
-author: Lester Knight Chaykin
+title: Exploring the Intricacies of I2C Communication on Raspberry Pi
+subtitle: A Guide to Mastering I2C Interface with HDC1080 Temperature and Humidity Sensor
+tags:
+- I2C
+- Raspberry Pi
+- Embedded Systems
+- Sensor Integration
+author: L. K. Chaykin
 comments: true
 mathjax: false
 readtime: true
@@ -12,6 +16,8 @@ date: 2025-10-14 13:22:25 +0000
 cover-img: /assets/img/posts/exploring-the-intricacies-of-i2c-communication-on-raspberry-pi.jpg
 thumbnail-img: /assets/img/posts/exploring-the-intricacies-of-i2c-communication-on-raspberry-pi.jpg
 share-img: /assets/img/posts/exploring-the-intricacies-of-i2c-communication-on-raspberry-pi.jpg
+altered:
+- '2026-12-28'
 ---
 
 In today's post, we're diving deep into the world of I2C (Inter-Integrated Circuit) communication protocol by interfacing a Raspberry Pi with an HDC1080 temperature and humidity sensor. This tutorial aims to provide a thorough understanding of I2C's operational dynamics, practical implementation on Raspberry Pi, and debugging insights that could help you in your projects.

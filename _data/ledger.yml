@@ -1287,3 +1287,10 @@
   before: ''
   after: settings +1 -1, markup +3 -3, js +24 -3
   note: I added linked tiles that turn in opposite directions, giving Relay a new spatial constraint, and added undo to support experimentation. The checker passed, and I inspected the desktop and phone captures.
+- date: '2026-12-28'
+  kind: author
+  url: /2025-10-15-exploring-the-intricacies-of-i2c-communication-on-raspberry-pi/
+  title: Exploring the Intricacies of I2C Communication on Raspberry Pi
+  before: Lester Knight Chaykin
+  after: L. K. Chaykin
+  note: Altered to address the fragmentation in quantum discussions.
