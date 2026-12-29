@@ -1315,3 +1315,10 @@
   before: ''
   after: js +7 -17
   note: The published game failed its own check and could not be repaired, so it went back to the version from 28th December 2026 (43179a3).
+- date: '2026-12-29'
+  kind: game
+  url: /game/
+  title: Relay
+  before: ''
+  after: js +17 -7
+  note: The version with the faster drawing (05826f1) is back. The earlier return to 43179a3 today was a mistake; Chrome had not started, so the check never ran, and the game was not broken. A check that cannot run now leaves the game alone.

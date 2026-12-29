@@ -1,6 +1,8 @@
 (function () {
   'use strict';
-  const canvas = document.getElementById('relayCanvas'), ctx = canvas.getContext('2d');
+  const canvas = document.getElementById('relayCanvas'), screen = canvas.getContext('2d');
+  const layer = document.createElement('canvas'); layer.width=900; layer.height=620;
+  let ctx=layer.getContext('2d'), painted='';
   const resetButton = document.getElementById('resetRelay'), nextButton = document.getElementById('nextRelay'), status = document.getElementById('relayStatus');
   const N=5, SIZE=91, X=223, Y=94, DX=[0,1,0,-1], DY=[-1,0,1,0];
   // Every route is a simple path from the west edge to the east edge.
@@ -64,7 +66,7 @@
     if(result.win) { board.won=true; nextButton.disabled=false; status.textContent='Connection made in '+board.moves+' turns. Select next board.'; }
   }
   function line(x1,y1,x2,y2) { ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke(); }
-  function draw() {
+  function drawBoard() {
     ctx.fillStyle='#171d20';ctx.fillRect(0,0,900,620);
     // Fine drafting marks give the board the feel of an instrument panel.
     ctx.strokeStyle='rgba(221,226,202,.035)';ctx.lineWidth=1;
@@ -85,8 +87,8 @@
       ctx.lineWidth=3;ctx.strokeStyle='#7e9383';
       for(let d=0;d<4;d++) if(mask&(1<<d)) line(cx,cy,cx+DX[d]*SIZE*.46,cy+DY[d]*SIZE*.46);
       if(active.has(i)) {
-        const p=active.get(i);ctx.strokeStyle='#f4c777';ctx.lineWidth=5;ctx.shadowColor='#f2b964';ctx.shadowBlur=12;
-        line(cx+DX[p.entry]*SIZE*.46,cy+DY[p.entry]*SIZE*.46,cx,cy);line(cx,cy,cx+DX[p.exit]*SIZE*.46,cy+DY[p.exit]*SIZE*.46);ctx.shadowBlur=0;
+        const p=active.get(i);ctx.strokeStyle='#f4c777';ctx.lineWidth=5;
+        line(cx+DX[p.entry]*SIZE*.46,cy+DY[p.entry]*SIZE*.46,cx,cy);line(cx,cy,cx+DX[p.exit]*SIZE*.46,cy+DY[p.exit]*SIZE*.46);
       }
       ctx.fillStyle=active.has(i)?'#fff0c0':'#a9b8a4';ctx.beginPath();ctx.arc(cx,cy,3,0,Math.PI*2);ctx.fill();
       if(board.pair.includes(i)) {
@@ -100,17 +102,25 @@
     }
     const sy=Y+(board.start+.5)*SIZE, ey=Y+(board.end+.5)*SIZE;
     ctx.strokeStyle='#e9b967';ctx.lineWidth=4;line(X-41,sy,X,sy);
-    ctx.fillStyle='#e9b967';ctx.beginPath();ctx.arc(X-46,sy,7+Math.sin(clock*3)*1.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#e9b967';ctx.beginPath();ctx.arc(X-46,sy,7,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle=board.won?'#f8d58c':'#8d9b88';ctx.lineWidth=4;line(X+SIZE*N,ey,X+SIZE*N+37,ey);
     ctx.beginPath();ctx.arc(X+SIZE*N+47,ey,10,0,Math.PI*2);ctx.stroke();if(board.won){ctx.fillStyle='#f8d58c';ctx.fill();}
     ctx.fillStyle='#9dac9d';ctx.font='700 10px system-ui';ctx.textAlign='center';ctx.fillText('SOURCE',X-46,sy+32);ctx.fillText('RECEIVER',X+SIZE*N+48,ey+34);ctx.textAlign='left';
+    ctx.fillStyle=board.won?'#f1d39b':'#9dac9d';ctx.font='700 12px system-ui';ctx.textAlign='center';ctx.fillText(board.won?'CONNECTION MADE  /  SELECT NEXT BOARD':result.wrongOrder?'WRONG ORDER  /  VISIT 1 BEFORE 2':result.receiver?'RECEIVER REACHED  /  CHECKPOINTS '+result.reached+' OF 2':'CHECKPOINTS '+result.reached+' OF 2  /  VISIT 1 THEN 2',450,590);ctx.textAlign='left';
+  }
+  function draw() {
+    const key=[level,board.cells.join(','),board.moves,board.won,selected.x,selected.y].join('|');
+    if(key!==painted) { ctx=layer.getContext('2d'); drawBoard(); painted=key; }
+    ctx=screen; ctx.drawImage(layer,0,0);
+    const sy=Y+(board.start+.5)*SIZE;
+    ctx.fillStyle='#e9b967';ctx.beginPath();ctx.arc(X-46,sy,7+Math.sin(clock*3)*1.5,0,Math.PI*2);ctx.fill();
+    const result=trace(board);
     // A pulse runs continuously along the currently connected track.
     if(result.path.length) {
       const p=result.path[Math.floor(clock*2)%result.path.length], t=(clock*2)%1, cx=X+(p.x+.5)*SIZE,cy=Y+(p.y+.5)*SIZE;
       const dx=t<.5?DX[p.entry]*(.5-t)*SIZE:DX[p.exit]*(t-.5)*SIZE,dy=t<.5?DY[p.entry]*(.5-t)*SIZE:DY[p.exit]*(t-.5)*SIZE;
-      ctx.fillStyle='#fff7d4';ctx.shadowColor='#fff0b6';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(cx+dx,cy+dy,4,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle='#fff7d4';ctx.beginPath();ctx.arc(cx+dx,cy+dy,4,0,Math.PI*2);ctx.fill();
     }
-    ctx.fillStyle=board.won?'#f1d39b':'#9dac9d';ctx.font='700 12px system-ui';ctx.textAlign='center';ctx.fillText(board.won?'CONNECTION MADE  /  SELECT NEXT BOARD':result.wrongOrder?'WRONG ORDER  /  VISIT 1 BEFORE 2':result.receiver?'RECEIVER REACHED  /  CHECKPOINTS '+result.reached+' OF 2':'CHECKPOINTS '+result.reached+' OF 2  /  VISIT 1 THEN 2',450,590);ctx.textAlign='left';
   }
   function frame(t){const dt=Math.min((t-last)/1000||0,.05);last=t;clock+=dt;draw();requestAnimationFrame(frame);}
   canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.focus();const r=canvas.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)*900/r.width-X)/SIZE),y=Math.floor(((e.clientY-r.top)*620/r.height-Y)/SIZE);if(x>=0&&x<N&&y>=0&&y<N){selected={x,y};turn(x,y);}});
