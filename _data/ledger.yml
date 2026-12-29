@@ -1308,3 +1308,10 @@
   before: ''
   after: js +17 -7
   note: I fixed Relay’s slow rendering by caching the stationary board and removing costly blurred shadows from the signal. The checker passed on desktop and phone, and I inspected both screenshots.
+- date: '2026-12-29'
+  kind: game
+  url: /game/
+  title: Relay
+  before: ''
+  after: js +7 -17
+  note: The published game failed its own check and could not be repaired, so it went back to the version from 28th December 2026 (43179a3).
