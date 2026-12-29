@@ -12,7 +12,8 @@ _data/ledger.yml as a row of kind `game`.
 The published game is checked first on every run. If it fails, the run
 repairs it before anything else: Codex is asked to fix what the check
 reports, and if it cannot, the newest version in git history that passes is
-put back.
+put back. If the check itself cannot run (Chrome does not start), that says
+nothing about the game: the run ends and the game is left alone.
 
 Two ways to run it:
 
@@ -62,6 +63,7 @@ MAX_ATTEMPTS = 2
 MIN_HOURS_BETWEEN_CHANGES = 12
 HISTORY_DEPTH = 40
 CODEX_TIMEOUT = 60 * 60
+COULD_NOT_RUN = 2  # game_check.js's exit status when Chrome would not start
 # Before 11th December 2026 the game lived at these paths, with its libraries
 # in _data/pong_libs.yml. restore() maps them so old versions can come back.
 OLD_PATHS = {"assets/js/pong.js": "assets/game/main.js", "assets/css/pong.css": "assets/game/game.css",
@@ -86,20 +88,31 @@ def git(*args: str, check: bool = False) -> str | None:
     return proc.stdout if proc.returncode == 0 else None
 
 
+class CannotCheck(Exception):
+    """The check could not run, so nothing is known about the game."""
+
+
 def check() -> tuple[bool, str]:
-    """Run ghost/game_check.js on the files in the tree. Returns (passed, output)."""
+    """Run ghost/game_check.js on the files in the tree. Returns (passed, output).
+    Raises CannotCheck if the check could not run."""
     node = shutil.which("node")
     if not node:
-        return False, "node is not installed; cannot check the game"
+        raise CannotCheck("node is not installed")
     env = {k: v for k, v in os.environ.items() if k != "GAME_CHECK_URL"}
     proc = subprocess.run([node, str(CHECK), "--root", str(ROOT), "--shots", str(RUN_DIR)],
                           capture_output=True, text=True, timeout=600, env=env)
-    return proc.returncode == 0, (proc.stdout + proc.stderr).strip()
+    output = (proc.stdout + proc.stderr).strip()
+    if proc.returncode == COULD_NOT_RUN:
+        raise CannotCheck(output)
+    return proc.returncode == 0, output
 
 
 def check_twice() -> tuple[bool, str]:
     """A slow machine is not a broken game: fail only if it fails twice."""
-    ok, output = check()
+    try:
+        ok, output = check()
+    except CannotCheck:
+        ok = False
     if not ok:
         ok, output = check()
     return ok, output
@@ -114,9 +127,13 @@ class CheckService:
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_GET(self):  # noqa: N802 - the stdlib's name
                 with lock:
-                    ok, output = check()
+                    try:
+                        ok, output = check()
+                        status = 200 if ok else 422
+                    except CannotCheck as e:
+                        status, output = 503, str(e)
                 body = (output + "\n").encode("utf-8")
-                self.send_response(200 if ok else 422)
+                self.send_response(status)
                 self.send_header("Content-Type", "text/plain; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
@@ -418,6 +435,15 @@ def main() -> int:
     if changed_paths():
         warn("The checkout has uncommitted changes; the improver needs a clean one. Nothing was done.")
         return 1
+    try:
+        return improve(args, today, push)
+    except CannotCheck as e:
+        discard_game_changes()
+        warn(f"The check could not run, so the game was left as it is.\n{e}")
+        return 1
+
+
+def improve(args: argparse.Namespace, today: datetime, push: bool) -> int:
     ledger = load_ledger()
 
     ok, output = check_twice()

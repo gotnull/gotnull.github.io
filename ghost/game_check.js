@@ -19,7 +19,9 @@
 //
 // --root is a directory laid out like the site (default: this repository).
 // --shots writes a screenshot of the game area per size, so the program can
-// see what it made. Exit 0 is a pass.
+// see what it made. Exit 0 is a pass, 1 is a broken game, and 2 means the
+// check could not run (no Chrome, or Chrome did not start), which says
+// nothing about the game.
 'use strict';
 
 const fs = require('fs');
@@ -56,7 +58,7 @@ if (process.env.GAME_CHECK_URL && !argv.includes('--describe')) {
   http.get(process.env.GAME_CHECK_URL, res => {
     let body = '';
     res.on('data', c => { body += c; });
-    res.on('end', () => { process.stdout.write(body); process.exit(res.statusCode === 200 ? 0 : 1); });
+    res.on('end', () => { process.stdout.write(body); process.exit(res.statusCode === 200 ? 0 : res.statusCode === 503 ? 2 : 1); });
   }).on('error', e => { console.error('game check: the check service did not answer: ' + e.message); process.exit(2); });
   return;
 }
@@ -73,6 +75,7 @@ if (argv.includes('--describe')) {
 
 const failures = [];
 function fail(message) { failures.push(message); }
+function cannotRun(reason) { console.error('game check: COULD NOT RUN\n  - ' + reason); process.exit(2); }
 function assert(condition, message) { if (!condition) fail(message); }
 function finish() {
   if (failures.length) {
@@ -405,18 +408,20 @@ async function playAt(browser, origin, view) {
 
 async function run() {
   let puppeteer;
-  try { puppeteer = require('puppeteer-core'); } catch (e) { fail('puppeteer-core is not installed; run: npm install --prefix ghost'); return; }
+  try { puppeteer = require('puppeteer-core'); } catch (e) { cannotRun('puppeteer-core is not installed; run: npm install --prefix ghost'); }
   const chrome = findChrome();
-  if (!chrome) { fail('no Chrome found; set CHROME_PATH'); return; }
+  if (!chrome) cannotRun('no Chrome found; set CHROME_PATH');
   const server = await serve();
   const origin = `http://127.0.0.1:${server.address().port}`;
   // Software WebGL, as Chromium documents for machines without a GPU.
+  // A busy Mac can take longer than Puppeteer's 30 seconds to start Chrome.
   const browser = await puppeteer.launch({
     executablePath: chrome,
     headless: true,
+    timeout: 120000,
     args: [...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader',
       '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio']
-  });
+  }).catch(e => cannotRun('Chrome did not start: ' + String(e && e.message || e).split('\n')[0]));
   try {
     await playAt(browser, origin, { name: 'desktop', viewport: { width: 1100, height: 800 } });
     if (failures.length) return; // the phone would only repeat the desktop's failures

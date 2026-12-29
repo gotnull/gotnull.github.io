@@ -163,3 +163,58 @@ def test_a_broken_game_nothing_can_fix_fails_loudly_and_is_left_alone(game, monk
 def test_an_unclean_checkout_is_refused(game, monkeypatch):
     (game / "assets/game/main.js").write_text("// edited by a person\n", encoding="utf-8")
     assert run(monkeypatch, "--dry-run") == 1
+
+
+def chrome_that_never_starts(game, monkeypatch):
+    fake = game.parent / f"{game.name}-chrome"
+    fake.write_text("#!/bin/sh\nexit 1\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("CHROME_PATH", str(fake))
+
+
+@pytest.mark.parametrize("args", [(), ("--guard",), ("--force",)])
+def test_a_check_that_cannot_run_leaves_the_game_alone(game, monkeypatch, args):
+    # An older version in history that a mistaken restore would put back.
+    main = game / "assets/game/main.js"
+    main.write_text(main.read_text() + "// newer\n")
+    git_in(game, "commit", "-qam", "a newer version")
+    published, ledger = main.read_text(), gi.LEDGER.read_text()
+    chrome_that_never_starts(game, monkeypatch)
+    monkeypatch.setattr(gi, "Agent", None)  # nothing to repair, so nothing to ask
+    assert run(monkeypatch, *args) == 1
+    assert (main.read_text(), gi.LEDGER.read_text()) == (published, ledger)
+    assert head_message(game) == "t|a newer version"
+    assert gi.changed_paths() == []
+
+
+def test_a_change_that_cannot_be_checked_is_not_kept(game, monkeypatch):
+    def changes(root):
+        main = root / "assets/game/main.js"
+        main.write_text(main.read_text() + "// changed\n")
+        chrome_that_never_starts(game, monkeypatch)
+        return "Changed it."
+    monkeypatch.setattr(gi, "Agent", agent_doing(changes))
+    assert run(monkeypatch, "--force") == 1
+    assert gi.changed_paths() == []
+    assert head_message(game) == "t|the game as it is"
+
+
+def test_one_failed_start_is_tried_again(monkeypatch):
+    answers = [gi.CannotCheck("Chrome did not start"), (True, "game check: PASS")]
+
+    def check():
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+    monkeypatch.setattr(gi, "check", check)
+    assert gi.check_twice() == (True, "game check: PASS")
+
+
+def test_the_check_service_tells_could_not_run_from_broken(game, monkeypatch):
+    chrome_that_never_starts(game, monkeypatch)
+    with gi.CheckService() as service:
+        proc = subprocess.run(["node", str(gi.CHECK)], capture_output=True, text=True,
+                              env={**gi.os.environ, "GAME_CHECK_URL": service.url})
+    assert proc.returncode == gi.COULD_NOT_RUN
+    assert "COULD NOT RUN" in proc.stdout

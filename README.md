@@ -70,6 +70,11 @@ it drawing without errors; it is still moving after ten seconds alone; and
 also holds `_data/game.json` to the keys `_layouts/game.html` renders. The
 layout and the page the checker builds have to stay in step.
 
+The check exits 0 for a pass, 1 for a broken game and 2 when it could not run,
+for example because Chrome did not start. After a 2 the improver tries once
+more, then ends the run and leaves the game as it is. Until 29th December 2026
+it took that for a broken game, and rolled back a working one.
+
 `.github/workflows/guard_game.yaml` runs the check twice a day in Actions
 and, if the published game fails, restores the newest passing version from
 history. It never calls a model.
