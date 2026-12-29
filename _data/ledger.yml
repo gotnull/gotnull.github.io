@@ -1322,3 +1322,10 @@
   before: ''
   after: js +17 -7
   note: The version with the faster drawing (05826f1) is back. The earlier return to 43179a3 today was a mistake; Chrome had not started, so the check never ran, and the game was not broken. A check that cannot run now leaves the game alone.
+- date: '2026-12-30'
+  kind: game
+  url: /game/
+  title: Relay
+  before: ''
+  after: settings +1 -1, markup +2 -2, js +28 -16
+  note: I expanded Relay to six stations, with two independent linked pairs in the later puzzles to create more demanding routing decisions. The checker passed, and I inspected the desktop and phone screenshots.
