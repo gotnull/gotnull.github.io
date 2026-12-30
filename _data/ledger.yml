@@ -1336,3 +1336,10 @@
   before: ''
   after: js +3 -1
   note: Relay’s idle pulse was too subtle to register reliably, so I added a moving signal along the source lead. The checker passed, and I inspected the desktop and phone captures.
+- date: '2026-12-31'
+  kind: game
+  url: /game/
+  title: Relay
+  before: ''
+  after: markup +2 -3, css +1 -1, js +32 -7
+  note: I added solution-aware hints to Relay, highlighting a tile and showing how many clockwise turns will bring it towards a solution. The self-tests pass for all six stations, but Chrome could not start in the sandbox, so I could not complete the checker or inspect new screenshots.
