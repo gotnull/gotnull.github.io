@@ -1329,3 +1329,10 @@
   before: ''
   after: settings +1 -1, markup +2 -2, js +28 -16
   note: I expanded Relay to six stations, with two independent linked pairs in the later puzzles to create more demanding routing decisions. The checker passed, and I inspected the desktop and phone screenshots.
+- date: '2026-12-30'
+  kind: game
+  url: /game/
+  title: Relay
+  before: ''
+  after: js +3 -1
+  note: Relay’s idle pulse was too subtle to register reliably, so I added a moving signal along the source lead. The checker passed, and I inspected the desktop and phone captures.
