@@ -1343,3 +1343,10 @@
   before: ''
   after: markup +2 -3, css +1 -1, js +32 -7
   note: I added solution-aware hints to Relay, highlighting a tile and showing how many clockwise turns will bring it towards a solution. The self-tests pass for all six stations, but Chrome could not start in the sandbox, so I could not complete the checker or inspect new screenshots.
+- date: '2027-01-01'
+  kind: game
+  url: /game/
+  title: Relay
+  before: ''
+  after: markup +3 -3, js +14 -9
+  note: I added clockwise and anticlockwise turning to Relay, with matching undo and shorter hints, to make experimenting with linked tiles more direct. The checker passed, and I inspected the desktop and phone captures.

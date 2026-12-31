@@ -22,7 +22,9 @@
     [[[0,1],[3,2]], [[1,3],[2,1]]],
     [[[2,3],[3,1]], [[1,1],[3,0]]]
   ];
-  let board, level=0, selected={x:0,y:2}, hint=null, clock=0, last=0;
+  let board, level=0, selected={x:0,y:2}, hint=null, clock=0, last=0, turnAmount=1;
+  const directionButton=document.getElementById('directionRelay');
+  function setDirection(amount) { turnAmount=amount; directionButton.textContent=amount===1?'Turn: clockwise':'Turn: anticlockwise'; directionButton.setAttribute('aria-pressed',String(amount===3)); }
   const opposite=d=>(d+2)%4;
   function direction(a,b) { return DX.findIndex((v,i)=>a[0]+v===b[0] && a[1]+DY[i]===b[1]); }
   function rotate(mask, amount) { for(let i=0;i<amount;i++) mask=((mask<<1)&15)|(mask>>3); return mask; }
@@ -72,7 +74,7 @@
   }
   function turn(x,y) {
     if(board.won) return;
-    hint=null; const i=y*N+x; applyTurn(board,i,1); board.history.push(i); board.moves++;
+    hint=null; const i=y*N+x; applyTurn(board,i,turnAmount); board.history.push({i,amount:turnAmount}); board.moves++;
     const result=trace(board);
     if(!result.win) status.textContent='Checkpoints '+result.reached+' of 2 reached.';
     if(result.win) { board.won=true; nextButton.disabled=false; status.textContent='Connection made in '+board.moves+' turns. '+(level===routes.length-1?'All stations connected.':'Select next board.'); }
@@ -140,20 +142,20 @@
   }
   function frame(t){const dt=Math.min((t-last)/1000||0,.05);last=t;clock+=dt;draw();requestAnimationFrame(frame);}
   canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.focus();const r=canvas.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)*900/r.width-X)/SIZE),y=Math.floor(((e.clientY-r.top)*620/r.height-Y)/SIZE);if(x>=0&&x<N&&y>=0&&y<N){selected={x,y};turn(x,y);}});
-  window.addEventListener('keydown',e=>{const k=e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','w','a','s','d','W','A','S','D'].includes(k)){if(e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')) return;e.preventDefault();if(e.repeat&&(k===' '||k==='Enter'))return;if(k===' '||k==='Enter')turn(selected.x,selected.y);else {const d={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3}[k.length===1?k.toLowerCase():k];selected.x=Math.max(0,Math.min(4,selected.x+DX[d]));selected.y=Math.max(0,Math.min(4,selected.y+DY[d]));}}});
-  // Find a clockwise turn that restores one cell or a linked pair to the
+  window.addEventListener('keydown',e=>{const k=e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','w','a','s','d','W','A','S','D','r','R'].includes(k)){if(e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')) return;e.preventDefault();if(e.repeat&&(k===' '||k==='Enter'))return;if(k.toLowerCase()==='r'){if(!e.repeat)setDirection(turnAmount===1?3:1);}else if(k===' '||k==='Enter')turn(selected.x,selected.y);else {const d={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3}[k.length===1?k.toLowerCase():k];selected.x=Math.max(0,Math.min(4,selected.x+DX[d]));selected.y=Math.max(0,Math.min(4,selected.y+DY[d]));}}});
+  // Find a short turn that restores one cell or a linked pair to the
   // authored solution. Both ends of a pair must agree before suggesting it.
   function findHint(b) {
     for(const pair of b.gears) {
       if(pair.every(i=>b.cells[i]===b.solution[i])) continue;
-      for(const i of pair) for(let turns=1;turns<=3;turns++) {
+      for(const i of pair) for(const turns of [1,3,2]) {
         const other=pair[0]===i?pair[1]:pair[0];
         if(rotate(b.cells[i],turns)===b.solution[i] && rotate(b.cells[other],4-turns)===b.solution[other]) return {i,turns};
       }
     }
     for(let i=0;i<N*N;i++) {
       if(b.gears.some(pair=>pair.includes(i)) || b.cells[i]===b.solution[i]) continue;
-      for(let turns=1;turns<=3;turns++) if(rotate(b.cells[i],turns)===b.solution[i]) return {i,turns};
+      for(const turns of [1,3,2]) if(rotate(b.cells[i],turns)===b.solution[i]) return {i,turns};
     }
     return null;
   }
@@ -162,14 +164,17 @@
     const suggestion=findHint(board);
     if(!suggestion) return;
     hint=suggestion.i; selected={x:hint%N,y:Math.floor(hint/N)};
-    status.textContent='Hint: turn the highlighted tile clockwise '+suggestion.turns+' '+(suggestion.turns===1?'time':'times')+'.';
+    const amount=suggestion.turns===3?3:1, count=suggestion.turns===2?2:1;
+    setDirection(amount);
+    status.textContent='Hint: turn the highlighted tile '+(amount===1?'clockwise':'anticlockwise')+' '+count+' '+(count===1?'time':'times')+'.';
   });
   document.getElementById('undoRelay').addEventListener('click',()=>{
     if(!board.history.length) return;
-    hint=null; applyTurn(board,board.history.pop(),3);board.moves--;board.won=false;nextButton.disabled=true;
+    hint=null; const move=board.history.pop(); applyTurn(board,move.i,4-move.amount);board.moves--;board.won=false;nextButton.disabled=true;
     status.textContent='Move undone.';
   });
+  directionButton.addEventListener('click',()=>setDirection(turnAmount===1?3:1));
   resetButton.addEventListener('click',start);nextButton.addEventListener('click',()=>{if(board.won){level=(level+1)%routes.length;start();}});
-  window.Game={selfTest(){const errors=[];if(sourcePulse(0)===sourcePulse(.7))errors.push('Source pulse does not move');for(let i=0;i<routes.length;i++){const b=makeBoard(i);if(trace(b).win)errors.push('Board '+(i+1)+' starts solved');b.cells=b.solution.slice();if(!trace(b).win)errors.push('Board '+(i+1)+' has no solution');if(trace(b).reached!==2)errors.push('Board '+(i+1)+' misses a checkpoint');b.checkpoints.reverse();if(trace(b).win||!trace(b).wrongOrder)errors.push('Board '+(i+1)+' accepts checkpoints in reverse order');b.checkpoints.reverse();const checkpoint=b.checkpoints[0];b.checkpoints=[[checkpoint[0],checkpoint[1]],[-1,-1]];if(trace(b).win)errors.push('Board '+(i+1)+' wins without all checkpoints');const original=b.cells[0];if(rotate(original,4)!==original)errors.push('Rotation does not return to start');const reachable=makeBoard(i);reachable.gears.forEach((pair,g)=>applyTurn(reachable,pair[0],4-((i+g)%2+1)));for(let j=0;j<N*N;j++){if(reachable.gears.some(pair=>pair.includes(j)))continue;for(let n=0;n<4&&reachable.cells[j]!==reachable.solution[j];n++)applyTurn(reachable,j,1);}if(!trace(reachable).win)errors.push('Board '+(i+1)+' cannot be solved with linked turns');const paired=makeBoard(i), before=paired.cells.slice();paired.gears.forEach(pair=>{applyTurn(paired,pair[0],1);if(paired.cells[pair[1]]!==rotate(before[pair[1]],3))errors.push('Linked tile did not turn backwards');applyTurn(paired,pair[0],3);});if(paired.cells.some((v,j)=>v!==before[j]))errors.push('Linked turn cannot be undone');const ids=paired.gears.flat();if(new Set(ids).size!==ids.length)errors.push('A tile belongs to multiple links');}for(let i=0;i<routes.length;i++){const guided=makeBoard(i);let steps=0;while(!trace(guided).win && steps<100){const h=findHint(guided);if(!h)break;for(let j=0;j<h.turns;j++)applyTurn(guided,h.i,1);steps++;}if(!trace(guided).win)errors.push('Hints do not solve board '+(i+1));}const b=makeBoard(0);b.cells=b.solution.slice();b.cells[b.start*N]=0;if(trace(b).win)errors.push('Broken source still connects');return errors;}};
+  window.Game={selfTest(){const errors=[];if(sourcePulse(0)===sourcePulse(.7))errors.push('Source pulse does not move');for(let i=0;i<routes.length;i++){const b=makeBoard(i);if(trace(b).win)errors.push('Board '+(i+1)+' starts solved');b.cells=b.solution.slice();if(!trace(b).win)errors.push('Board '+(i+1)+' has no solution');if(trace(b).reached!==2)errors.push('Board '+(i+1)+' misses a checkpoint');b.checkpoints.reverse();if(trace(b).win||!trace(b).wrongOrder)errors.push('Board '+(i+1)+' accepts checkpoints in reverse order');b.checkpoints.reverse();const checkpoint=b.checkpoints[0];b.checkpoints=[[checkpoint[0],checkpoint[1]],[-1,-1]];if(trace(b).win)errors.push('Board '+(i+1)+' wins without all checkpoints');const original=b.cells[0];if(rotate(original,4)!==original)errors.push('Rotation does not return to start');const reachable=makeBoard(i);reachable.gears.forEach((pair,g)=>applyTurn(reachable,pair[0],4-((i+g)%2+1)));for(let j=0;j<N*N;j++){if(reachable.gears.some(pair=>pair.includes(j)))continue;for(let n=0;n<4&&reachable.cells[j]!==reachable.solution[j];n++)applyTurn(reachable,j,1);}if(!trace(reachable).win)errors.push('Board '+(i+1)+' cannot be solved with linked turns');const paired=makeBoard(i), before=paired.cells.slice();paired.gears.forEach(pair=>{applyTurn(paired,pair[0],1);if(paired.cells[pair[1]]!==rotate(before[pair[1]],3))errors.push('Linked tile did not turn backwards');applyTurn(paired,pair[0],3);});if(paired.cells.some((v,j)=>v!==before[j]))errors.push('Linked turn cannot be undone');const ids=paired.gears.flat();if(new Set(ids).size!==ids.length)errors.push('A tile belongs to multiple links');}for(let i=0;i<routes.length;i++){const guided=makeBoard(i);let steps=0;while(!trace(guided).win && steps<100){const h=findHint(guided);if(!h)break;for(let j=0;j<h.turns;j++)applyTurn(guided,h.i,1);steps++;}if(!trace(guided).win)errors.push('Hints do not solve board '+(i+1));}const reverse=makeBoard(0), original=reverse.cells.slice(); applyTurn(reverse,reverse.gears[0][0],3); applyTurn(reverse,reverse.gears[0][0],1); if(reverse.cells.some((v,i)=>v!==original[i]))errors.push('Anticlockwise linked turn cannot be undone'); const b=makeBoard(0);b.cells=b.solution.slice();b.cells[b.start*N]=0;if(trace(b).win)errors.push('Broken source still connects');return errors;}};
   start();requestAnimationFrame(frame);
 })();
