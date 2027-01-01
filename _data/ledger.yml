@@ -1350,3 +1350,10 @@
   before: ''
   after: markup +3 -3, js +14 -9
   note: I added clockwise and anticlockwise turning to Relay, with matching undo and shorter hints, to make experimenting with linked tiles more direct. The checker passed, and I inspected the desktop and phone captures.
+- date: '2027-01-02'
+  kind: author
+  url: /1991-06-01-quantum-computing-and-the-future-of-algorithms/
+  title: Quantum Computing and the Future of Algorithms - A Glimpse into Tomorrow
+  before: Lester Knight Chaykin
+  after: the writer
+  note: Referenced an alteration to reinforce continuity in quantum computing discussions.

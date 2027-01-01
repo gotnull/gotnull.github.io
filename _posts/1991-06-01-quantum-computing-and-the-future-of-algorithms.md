@@ -2,10 +2,16 @@
 layout: post
 title: Quantum Computing and the Future of Algorithms - A Glimpse into Tomorrow
 subtitle: Exploring the Revolutionary Impact of Quantum Technologies
-tags: [quantum computing, algorithms, technology, science]
-author: Lester Knight Chaykin
+tags:
+- quantum computing
+- algorithms
+- technology
+- science
+author: the writer
 comments: true
 mathjax: true
+altered:
+- '2027-01-02'
 ---
 
 {: .box-success}
