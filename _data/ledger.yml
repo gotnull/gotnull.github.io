@@ -1357,3 +1357,10 @@
   before: Lester Knight Chaykin
   after: the writer
   note: Referenced an alteration to reinforce continuity in quantum computing discussions.
+- date: '2027-01-02'
+  kind: game
+  url: /game/
+  title: Relay
+  before: ''
+  after: markup +1 -1, js +21 -6
+  note: I added fault markers and diagnoses to Relay so players can see where a signal stops and understand what went wrong. I chose this direction to make experimentation more readable; the checker passed, and I inspected the desktop and phone captures.
